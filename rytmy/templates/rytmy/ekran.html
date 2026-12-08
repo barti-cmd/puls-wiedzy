@@ -1,0 +1,11 @@
+{% extends "rytmy/base.html" %}{% load static %}
+{% block title %}Sala {{ room.code }} · Puls Wiedzy{% endblock %}
+{% block content %}
+<section class="view" id="v-sim">
+  <div class="room-bar"><span class="label">Sala</span> <b class="mono">{{ room.code }}</b> · {{ me.nick }} <a class="mut" href="{% url 'rytmy:dolacz' %}?kod={{ room.code }}&amp;imie=">zmień imię</a> <span class="mut" data-e-status>łączenie…</span></div>
+{% include "rytmy/_sim.html" %}
+</section>
+{% endblock %}
+{% block scripts %}{{ cfg|json_script:"room-cfg" }}
+{% for f in js %}<script src="{% static 'rytmy/'|add:f %}"></script>
+{% endfor %}<script src="{% static 'rytmy/ekran.js' %}"></script>{% endblock %}

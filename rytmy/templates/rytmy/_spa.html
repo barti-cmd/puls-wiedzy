@@ -1,0 +1,475 @@
+{% verbatim %}
+  <section class="view" id="v-quiz">
+    <div class="toolbar">
+      <div class="tools"><div class="seg" role="group" aria-label="Zakres rytmów"><button type="button" data-lvl="basic" aria-pressed="true">Podstawowe</button><button type="button" data-lvl="all" aria-pressed="false">Wszystkie</button></div><button type="button" class="btn alt" id="examBtn">Egzamin: 20 pasków</button></div>
+      <div class="score">
+        <div><small class="label">Pasek</small><span id="qNo">–</span></div>
+        <div><small class="label">Trafione</small><span id="sOk">0/0</span></div>
+        <div><small class="label">Seria</small><span id="sStreak">0</span></div>
+      </div>
+    </div>
+    <div class="exam-bar" id="examBar" hidden><span>Egzamin</span><span class="ex-track"><i data-ex-prog></i></span><span class="mono">bez podpowiedzi</span></div>
+    <p class="patient" id="patient"></p>
+    <div data-devwrap>
+<div class="defib" data-device>
+  <div class="d-top">
+    <span class="d-screw" aria-hidden="true"></span>
+    <span class="d-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l2-5 3 10 3-13 2 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Monitor-defibrylator <b>DS-12</b></span>
+    <span class="d-grille" aria-hidden="true"></span>
+    <span class="d-leds"><span><i class="on"></i>Zasilanie</span><span><i data-led="sync"></i>Sync</span><span data-pled><i data-led="pace"></i>Stym.</span></span>
+    <span class="d-screw" aria-hidden="true"></span>
+  </div>
+  <div class="d-main">
+    <div class="d-bezel">
+      <div class="d-screen" data-screen>
+        <div class="s-bar">
+          <span class="s-mode" data-mode>RĘCZNY · DOROSŁY</span>
+          <span data-ctx class="s-ctx"></span><span class="s-cpr" data-cprbox hidden>RKO <b data-cprtime>0:00</b> · cykl <b data-cprcycle>1</b></span><span class="s-remind" data-remind hidden></span>
+          <span class="s-right"><span class="s-batt" aria-label="Bateria"><i></i></span><span data-clock class="mono"></span></span>
+        </div>
+        <div class="s-body">
+          <div class="s-traces" data-scope role="img" aria-label="Zapis EKG na monitorze"></div>
+          <div class="s-num">
+            <div class="n-hr">
+              <small>HR <svg data-heart viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13.5S1 9.3 1 4.6A3.6 3.6 0 0 1 8 3a3.6 3.6 0 0 1 7 1.6c0 4.7-7 8.9-7 8.9z" fill="currentColor"/></svg></small>
+              <div class="n-val"><b data-hr>---</b><span class="n-lim">120<br>50</span></div>
+              <span class="n-unit">/min</span>
+            </div>
+            <div class="n-spo2">
+              <small>SpO<sub>2</sub></small>
+              <div class="n-val"><b data-spo2>---</b><span class="n-bar"><i data-pbar></i></span></div>
+              <span class="n-unit">%</span>
+            </div>
+            <div class="n-nibp"><small>NIBP <span data-nibpt></span></small><div class="n-val"><b data-nibp>---/---</b></div><span class="n-unit" data-nibpm>mmHg</span></div>
+            <div class="n-co2"><small>EtCO<sub>2</sub></small><div class="n-val"><b data-co2>---</b></div><span class="n-unit">mmHg · <span data-co2rr>--</span>/min</span></div>
+            <div class="n-pace" data-pacebox hidden><small>STYMULATOR</small><div class="n-val"><b data-prate>70</b></div><span class="n-unit" data-pma>0 mA</span></div>
+          </div>
+        </div>
+        <div class="s-msg">
+          <span class="s-energy" data-energybox><small data-emode>DEFIB</small><b data-energy>200</b><small>J</small><span class="s-charge"><i data-chargebar></i></span></span>
+          <span data-msg class="s-text"></span>
+          <span data-calout class="s-cal"></span>
+        </div>
+      </div>
+    </div>
+    <div class="d-side">
+      <div class="k-group">
+        <span class="k-lbl"><i class="k-num">1</i>Wybór energii</span>
+        <div class="k-rocker"><button type="button" class="key" data-k="eDown" aria-label="Mniej energii"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="key" data-k="eUp" aria-label="Więcej energii"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      </div>
+      <button type="button" class="key k-charge" data-k="charge"><i class="k-num">2</i><span data-chargelbl>Ładuj</span></button>
+      <button type="button" class="key k-shock" data-k="shock"><i class="k-num">3</i><span class="k-bolt"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M9.5 0 1 11.5h6L5.5 20 15 7.5H9z" fill="currentColor"/></svg></span>Wyładowanie</button>
+      <button type="button" class="key k-sync" data-k="sync" aria-pressed="false"><i class="k-led"></i>Sync</button>
+      <div class="k-pacer" data-pacer hidden>
+        <button type="button" class="key k-pace" data-k="pace" aria-pressed="false"><i class="k-led"></i>Stymulator</button>
+        <div class="k-row"><span>Częst.</span><button type="button" class="key" data-k="rDown" aria-label="Wolniej">−</button><button type="button" class="key" data-k="rUp" aria-label="Szybciej">+</button></div>
+        <div class="k-row"><span>mA</span><button type="button" class="key" data-k="mDown" aria-label="Mniej mA">−</button><button type="button" class="key" data-k="mUp" aria-label="Więcej mA">+</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="d-keys">
+    <button type="button" class="key" data-k="lead">Odpr.</button>
+    <button type="button" class="key" data-k="size">Rozmiar</button>
+    <button type="button" class="key" data-k="twelve">12 odpr.</button>
+    <button type="button" class="key" data-k="grid" aria-pressed="true"><i class="k-led"></i>Siatka</button>
+    <button type="button" class="key" data-k="sound" aria-pressed="true"><i class="k-led"></i>Dźwięk</button>
+    <button type="button" class="key" data-k="freeze" aria-pressed="false"><i class="k-led"></i>Zamroź</button>
+    <button type="button" class="key" data-k="aed" aria-pressed="false"><i class="k-led"></i>Tryb AED</button>
+    <button type="button" class="key" data-k="nibp">NIBP</button>
+  </div>
+</div>
+<div class="twelve" data-twelve hidden>
+  <div class="tw-head"><span class="label">Wydruk 12-odprowadzeniowy · 25 mm/s · 10 mm/mV</span><button type="button" class="btn-ghost" data-k="twelveClose">Zamknij</button></div>
+  <div class="tw-scroll"><canvas data-twcanvas></canvas></div>
+</div>
+
+
+    </div>
+    <p class="decision" id="decision" hidden></p>
+    <div class="below">
+      <div class="card">
+        <form class="ask" id="ask" autocomplete="off">
+          
+          <div style="display:grid;gap:10px">
+            <label for="answer" class="ct" data-ic="ask">Jaki to rytm?</label>
+            <div class="row"><input id="answer" name="answer" placeholder="np. migotanie przedsionków" spellcheck="false" autocapitalize="off"><button class="btn" type="submit" id="check">Sprawdź</button></div>
+          </div>
+        </form>
+        <p class="fb" id="fb" role="status" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn alt" type="button" id="hintBtn">Podpowiedź</button>
+          <button class="btn alt" type="button" id="reveal">Pokaż odpowiedź</button>
+          <button class="btn alt" type="button" id="next">Następny pasek →</button>
+        </div>
+        <ol class="hints" id="hints"></ol>
+        <details class="names"><summary>Nie pamiętasz nazw? Pokaż listę rytmów</summary><ul id="names"></ul></details>
+        <p class="note">Możesz też przećwiczyć decyzję na defibrylatorze: wybierz energię (1), naładuj (2) i wyładuj (3), z SYNC albo bez.</p>
+      </div>
+      <div class="card">
+        <div id="resEmpty" class="empty">Tu pojawią się kryteria rytmu i postępowanie, kiedy odpowiesz albo odkryjesz odpowiedź. Polskie i angielskie nazwy oraz skróty (AF, VT, SVT…) są akceptowane, drobne literówki też.</div>
+        <div id="res" hidden style="display:grid;gap:14px"></div>
+        <div id="weakBox" style="display:grid;gap:8px"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="view" id="v-sim" hidden>
+    <div class="card scn">
+      <h3 class="ct" data-ic="scn">Scenariusz z oceną</h3>
+      <div class="scn-row"><label class="sr" for="scnSel">Scenariusz</label><select id="scnSel" data-scn-select></select><button type="button" class="btn" data-scn-start>Rozpocznij scenariusz</button><button type="button" class="btn alt" data-scn-stop>Zakończ i oceń</button><button type="button" class="btn alt" data-scn-osce>Egzamin praktyczny (OSCE)</button><label class="chk"><input type="checkbox" data-s-events checked> Zdarzenia losowe</label></div>
+      <div class="scn-event" data-scn-event hidden role="alert"></div>
+      <div class="scn-task" data-scn-task hidden></div>
+      <div data-scn-sum hidden style="display:grid;gap:12px"></div>
+    </div>
+    <div class="sim-bar">
+      <label for="sRhythm">Albo wybierz rytm<select id="sRhythm" data-s-rhythm></select></label>
+      <label for="sState">Stan pacjenta<select id="sState" data-s-state></select></label>
+      <button type="button" class="btn alt" data-s-random>Losowy przypadek</button>
+    </div>
+    <p class="patient" data-s-now></p>
+    <div data-devwrap>
+<div class="defib" data-device>
+  <div class="d-top">
+    <span class="d-screw" aria-hidden="true"></span>
+    <span class="d-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l2-5 3 10 3-13 2 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Monitor-defibrylator <b>DS-12</b></span>
+    <span class="d-grille" aria-hidden="true"></span>
+    <span class="d-leds"><span><i class="on"></i>Zasilanie</span><span><i data-led="sync"></i>Sync</span><span data-pled><i data-led="pace"></i>Stym.</span></span>
+    <span class="d-screw" aria-hidden="true"></span>
+  </div>
+  <div class="d-main">
+    <div class="d-bezel">
+      <div class="d-screen" data-screen>
+        <div class="s-bar">
+          <span class="s-mode" data-mode>RĘCZNY · DOROSŁY</span>
+          <span data-ctx class="s-ctx"></span><span class="s-cpr" data-cprbox hidden>RKO <b data-cprtime>0:00</b> · cykl <b data-cprcycle>1</b></span><span class="s-remind" data-remind hidden></span>
+          <span class="s-right"><span class="s-batt" aria-label="Bateria"><i></i></span><span data-clock class="mono"></span></span>
+        </div>
+        <div class="s-body">
+          <div class="s-traces" data-scope role="img" aria-label="Zapis EKG na monitorze"></div>
+          <div class="s-num">
+            <div class="n-hr">
+              <small>HR <svg data-heart viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13.5S1 9.3 1 4.6A3.6 3.6 0 0 1 8 3a3.6 3.6 0 0 1 7 1.6c0 4.7-7 8.9-7 8.9z" fill="currentColor"/></svg></small>
+              <div class="n-val"><b data-hr>---</b><span class="n-lim">120<br>50</span></div>
+              <span class="n-unit">/min</span>
+            </div>
+            <div class="n-spo2">
+              <small>SpO<sub>2</sub></small>
+              <div class="n-val"><b data-spo2>---</b><span class="n-bar"><i data-pbar></i></span></div>
+              <span class="n-unit">%</span>
+            </div>
+            <div class="n-nibp"><small>NIBP <span data-nibpt></span></small><div class="n-val"><b data-nibp>---/---</b></div><span class="n-unit" data-nibpm>mmHg</span></div>
+            <div class="n-co2"><small>EtCO<sub>2</sub></small><div class="n-val"><b data-co2>---</b></div><span class="n-unit">mmHg · <span data-co2rr>--</span>/min</span></div>
+            <div class="n-pace" data-pacebox hidden><small>STYMULATOR</small><div class="n-val"><b data-prate>70</b></div><span class="n-unit" data-pma>0 mA</span></div>
+          </div>
+        </div>
+        <div class="s-msg">
+          <span class="s-energy" data-energybox><small data-emode>DEFIB</small><b data-energy>200</b><small>J</small><span class="s-charge"><i data-chargebar></i></span></span>
+          <span data-msg class="s-text"></span>
+          <span data-calout class="s-cal"></span>
+        </div>
+      </div>
+    </div>
+    <div class="d-side">
+      <div class="k-group">
+        <span class="k-lbl"><i class="k-num">1</i>Wybór energii</span>
+        <div class="k-rocker"><button type="button" class="key" data-k="eDown" aria-label="Mniej energii"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="key" data-k="eUp" aria-label="Więcej energii"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      </div>
+      <button type="button" class="key k-charge" data-k="charge"><i class="k-num">2</i><span data-chargelbl>Ładuj</span></button>
+      <button type="button" class="key k-shock" data-k="shock"><i class="k-num">3</i><span class="k-bolt"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M9.5 0 1 11.5h6L5.5 20 15 7.5H9z" fill="currentColor"/></svg></span>Wyładowanie</button>
+      <button type="button" class="key k-sync" data-k="sync" aria-pressed="false"><i class="k-led"></i>Sync</button>
+      <div class="k-pacer" data-pacer hidden>
+        <button type="button" class="key k-pace" data-k="pace" aria-pressed="false"><i class="k-led"></i>Stymulator</button>
+        <div class="k-row"><span>Częst.</span><button type="button" class="key" data-k="rDown" aria-label="Wolniej">−</button><button type="button" class="key" data-k="rUp" aria-label="Szybciej">+</button></div>
+        <div class="k-row"><span>mA</span><button type="button" class="key" data-k="mDown" aria-label="Mniej mA">−</button><button type="button" class="key" data-k="mUp" aria-label="Więcej mA">+</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="d-keys">
+    <button type="button" class="key" data-k="lead">Odpr.</button>
+    <button type="button" class="key" data-k="size">Rozmiar</button>
+    <button type="button" class="key" data-k="twelve">12 odpr.</button>
+    <button type="button" class="key" data-k="grid" aria-pressed="true"><i class="k-led"></i>Siatka</button>
+    <button type="button" class="key" data-k="sound" aria-pressed="true"><i class="k-led"></i>Dźwięk</button>
+    <button type="button" class="key" data-k="freeze" aria-pressed="false"><i class="k-led"></i>Zamroź</button>
+    <button type="button" class="key" data-k="aed" aria-pressed="false"><i class="k-led"></i>Tryb AED</button>
+    <button type="button" class="key" data-k="nibp">NIBP</button>
+  </div>
+</div>
+<div class="twelve" data-twelve hidden>
+  <div class="tw-head"><span class="label">Wydruk 12-odprowadzeniowy · 25 mm/s · 10 mm/mV</span><button type="button" class="btn-ghost" data-k="twelveClose">Zamknij</button></div>
+  <div class="tw-scroll"><canvas data-twcanvas></canvas></div>
+</div>
+
+
+    </div>
+    <div class="card"><h3 class="ct" data-ic="cv">Kardiowersja krok po kroku</h3><ol class="cv-list" data-cv></ol><p class="note">Kardiowersja = wyładowanie zsynchronizowane z załamkiem R u pacjenta z tętnem. Defibrylator czeka z wyładowaniem na najbliższy zespół QRS (znaczniki nad zapisem).</p></div>
+    <div class="card"><h3 class="ct" data-ic="pt">Pacjent <small>osłuchaj, zmierz, załóż sprzęt</small></h3><div data-s-patient></div></div>
+    <div class="card hts"><h3 class="ct" data-ic="mgmt">Odwracalne przyczyny – 4H i 4T <small>szukaj, zgłoś, usuń</small></h3>
+      <div class="hts-grid"><div><span class="label">4H</span><p>Hipoksja · Hipowolemia · Hipo-/hiperkaliemia i metaboliczne · Hipotermia</p></div><div><span class="label">4T</span><p>Zakrzepica (wieńcowa, płucna) · Tamponada · Toksyny · Odma prężna</p></div></div>
+      <div class="procs"><button type="button" class="btn alt" data-s-proc="usg">USG przyłóżkowe</button><button type="button" class="btn alt" data-s-proc="needle">Odbarczenie odmy</button><button type="button" class="btn alt" data-s-proc="pericard">Nakłucie osierdzia</button><button type="button" class="btn alt" data-s-proc="warm">Ogrzewanie czynne</button><button type="button" class="btn alt" data-s-proc="lysis">Tromboliza</button></div>
+      <div class="cause-row"><label for="sCause" class="label">Twoja diagnoza</label><select id="sCause" data-s-cause></select><button type="button" class="btn" data-s-cause-go>Zgłoś przyczynę</button></div>
+      <p class="note">Płyny (2 × 500 ml) i wodorowęglan sodu podajesz z paneli leków poniżej, wentylację – w zakładce „Drogi oddechowe” pacjenta.</p>
+    </div>
+    <div class="card acts2">
+      <div class="acts-btns"><button type="button" class="btn cpr-btn" data-s-cpr aria-pressed="false">Rozpocznij uciskanie (RKO)</button><button type="button" class="btn alt pads-btn" data-s-pads aria-pressed="false">Naklej elektrody</button><button type="button" class="btn alt" data-s-tele>Teletransmisja 12 odprowadzeń</button></div>
+      <div style="display:grid;gap:8px">
+        <label class="chk"><input type="checkbox" data-s-metro checked> Metronom 110/min</label>
+        <label class="chk"><input type="checkbox" data-s-voice> Komunikaty głosowe zespołu</label>
+        <div class="team"><span class="label">Uciska:</span> <b data-s-comp>Ty</b> · <span class="mono" data-s-comptime>0:00</span> <button type="button" class="btn-ghost" data-s-rotate>Zmiana uciskającego</button></div>
+        <div class="arts"><span class="label">Artefakty:</span>
+          <label><input type="checkbox" data-art="leadoff"> Odłączona elektroda</label>
+          <label><input type="checkbox" data-art="tremor"> Drżenie mięśni</label>
+          <label><input type="checkbox" data-art="mains"> Zakłócenia 50 Hz</label>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h3 class="ct" data-ic="syr">Leki w ampułkach <small>wybierz, nabierz, rozcieńcz i podaj</small></h3><div data-s-syringe></div></div>
+    <div class="card eq" data-s-equip></div>
+    <div class="card"><h3 class="ct" data-ic="oth">Inne leki i płyny <small>tabletki, nebulizacje, aerozol, wlewy</small></h3><div class="drugs" data-s-other></div></div>
+    <div class="below">
+      <div class="card"><div class="sum-head"><h3 class="ct" data-ic="log">Dziennik</h3><button type="button" class="btn-ghost" data-s-mcr>Karta MCR</button></div><ol class="log" data-s-log></ol></div>
+      <div class="card" data-s-mgmt></div>
+    </div>
+    <div class="card" data-s-mcrbox hidden></div>
+    <p class="note">Symulator upraszcza reakcje pacjenta: skuteczność wyładowań i leków jest losowa. Służy do ćwiczenia kolejności działań, nie do oceny prawdziwej sytuacji.</p>
+  </section>
+
+  <section class="view" id="v-atlas" hidden>
+    <div class="atlas">
+      <nav class="list" id="aList" aria-label="Rytmy"></nav>
+      <div class="detail">
+        <div class="res-top"><h2 id="aName"></h2><span class="label" id="aEn"></span></div>
+        <div class="monitor">
+          <div class="m-head"><div class="a-tools"><label class="label" for="aLead">Odprowadzenie</label><select id="aLead" data-a-lead></select></div><button class="btn-ghost" type="button" data-a-new>Inny przykład</button></div>
+          <div class="cv" id="aScope" data-a-scope></div>
+          <div class="m-foot"><button class="btn-ghost" type="button" data-a-play></button><p data-a-cal>Przeciągnij po zapisie, żeby zmierzyć odstęp.</p></div>
+        </div>
+        <div class="card"><div id="aCrit"></div><p class="label" style="text-transform:none;letter-spacing:0">Częstość komór w tym przykładzie: <span class="mono" data-a-rate></span></p></div>
+        <div class="twelve"><div class="tw-head"><span class="label">12 odprowadzeń · 25 mm/s · 10 mm/mV</span></div><div class="tw-scroll"><canvas data-a-12></canvas></div></div>
+        <div class="card" data-a-mgmt></div>
+      </div>
+    </div>
+    <div class="card cmp" data-cmp></div>
+  </section>
+
+  <section class="view" id="v-train" hidden>
+    <div class="card path" data-path></div>
+    <div class="card daily" data-daily></div>
+    <div class="card chal" data-chal></div>
+    <div class="card case" data-case></div>
+    <div class="card train">
+      <div class="sum-head"><h3 class="ct" data-ic="ruler">Trening z zapisem <small>pomiary suwakiem i pełny opis EKG</small></h3>
+        <div class="seg" role="group" aria-label="Rodzaj zadania" data-t-mode><button type="button" data-m="measure">Pomiary</button><button type="button" data-m="describe">Pełny opis</button></div></div>
+      <div class="t-task" data-t-task></div>
+      <div class="monitor">
+        <div class="m-head"><div class="a-tools"><label class="label" for="tLead">Odprowadzenie</label><select id="tLead" data-t-lead></select></div><span class="label">Wynik: <span class="mono" data-t-score>0/0</span></span></div>
+        <div class="cv" data-t-scope></div>
+        <div class="m-foot"><p data-t-cal>Przeciągnij po zapisie, żeby zmierzyć odstęp.</p></div>
+      </div>
+      <div class="twelve"><div class="tw-head"><span class="label">12 odprowadzeń · 25 mm/s · 10 mm/mV · 1 mała kratka = 40 ms</span></div><div class="tw-scroll"><canvas data-t-12></canvas></div></div>
+      <form class="ask t-form" data-t-form autocomplete="off"></form>
+      <div class="fb" data-t-fb role="status" aria-live="polite"></div>
+      <div class="actions"><p class="mut" data-t-name></p><button type="button" class="btn alt" data-t-next>Następne zadanie →</button></div>
+    </div>
+    <div class="card capno" data-capno></div>
+    <div class="card triage" data-triage></div>
+    <div class="card"><h3 class="ct" data-ic="algo">Ściąga z pomiarów</h3>
+      <table class="crit"><tbody>
+        <tr><th scope="row">Częstość</th><td>300 / liczba dużych kratek między R–R, albo 1500 / liczba małych kratek. Rytm niemiarowy: liczba QRS w 10 s × 6.</td></tr>
+        <tr><th scope="row">Kratki</th><td>1 mała = 40 ms (0,04 s), 1 duża = 200 ms, 5 dużych = 1 s (przy 25 mm/s).</td></tr>
+        <tr><th scope="row">PR</th><td>120–200 ms. Dłuższy: blok AV I°. Krótszy: preekscytacja (WPW), rytm węzłowy.</td></tr>
+        <tr><th scope="row">QRS</th><td>Poniżej 120 ms – wąski. 120 ms i więcej – szeroki (blok odnogi, rytm komorowy, hiperkaliemia, WPW).</td></tr>
+        <tr><th scope="row">QT / QTc</th><td>QTc = QT / √RR (Bazett). Wydłużony: powyżej 470 ms u mężczyzn, 480 ms u kobiet; powyżej 500 ms – duże ryzyko torsades.</td></tr>
+        <tr><th scope="row">Oś</th><td>I i aVF dodatnie – prawidłowa. I +, aVF − – w lewo (jeśli II też ujemne). I −, aVF + – w prawo. Oba ujemne – skrajna.</td></tr>
+      </tbody></table>
+    </div>
+
+  </section>
+
+  <section class="view" id="v-leki" hidden>
+    <div class="card" data-calc>
+      <h3 class="ct" data-ic="kid">Kalkulator dawek <small>według wieku i masy ciała (dzieci)</small></h3>
+      <div class="calc-in"><label for="cAge">Wiek (lata)<input id="cAge" type="number" min="0" max="100" step="0.5" data-c-age value="6"></label><label for="cKg">Masa ciała (kg)<input id="cKg" type="number" min="2" max="200" data-c-kg value="20"></label><p class="note">Masa wyliczana ze wzoru (wiek + 4) × 2 dla 1–10 lat – możesz wpisać własną.</p></div>
+      <div data-c-out></div>
+      <p class="note">Wartości z wytycznych ALS/PLS do nauki. W praktyce sprawdzaj z taśmą pediatryczną, ChPL i protokołem.</p>
+    </div>
+    <div class="card inf" data-inf></div>
+    <div class="card">
+      <h3 class="ct" data-ic="syr">Ćwiczenie: przygotuj strzykawkę</h3>
+      <div class="scn-row"><p class="l-task" data-l-task style="flex:1;margin:0"></p><button type="button" class="btn alt" data-l-next>Inne zadanie</button></div>
+      <div data-l-syringe></div>
+      <div class="l-fb" data-l-fb></div>
+    </div>
+    <div class="card"><h3 class="ct" data-ic="leki">Leki w karetce <small>ampułki, tabletki, nebulizacje, aerozole, płyny</small></h3><div data-l-table style="display:grid;gap:10px"></div>
+      <p class="note">Lista opracowana na podstawie wykazu leków, które ratownik medyczny może podać samodzielnie (rozporządzenie Ministra Zdrowia w sprawie medycznych czynności ratunkowych, Dz.U. 2023 poz. 1180, ze zmianami z 2023 r.: metoksyfluran, kwas traneksamowy). Wykaz bywa zmieniany – sprawdź aktualną wersję w Dzienniku Ustaw; wyposażenie konkretnej karetki zależy też od dysponenta. Dawki podane są tylko dla leków z algorytmów ALS i zaburzeń rytmu; pozostałe dawkuj według ChPL i protokołów. Stężenia ampułek mogą różnić się między producentami.</p></div>
+  </section>
+
+  <section class="view" id="v-flash" hidden>
+    <div class="card flash">
+      <div class="sum-head"><h3 class="ct" data-ic="flash">Fiszki <small>szybkie powtórki – częściej wracają te, których nie znasz</small></h3><button type="button" class="btn-ghost" data-f-reset>Zacznij od nowa</button></div>
+      <div class="seg fcats" role="group" aria-label="Kategoria" data-f-cats></div>
+      <div class="fcard"><span class="label" data-f-cat></span><p class="fq" data-f-q></p><p class="fa" data-f-a hidden></p></div>
+      <div class="actions"><button type="button" class="btn" data-f-show>Pokaż odpowiedź</button><span data-f-rate hidden class="actions"><button type="button" class="btn alt" data-f-knew="0">Nie wiedziałem</button><button type="button" class="btn" data-f-knew="1">Wiedziałem</button></span></div>
+      <div class="fstats" data-f-stats></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-algo" hidden>
+<div class="algos">
+  <nav class="al-nav" aria-label="Algorytmy"><a href="#al-nzk">Zatrzymanie krążenia</a><a href="#al-brady">Bradykardia</a><a href="#al-tachy">Tachykardia</a><a href="#al-nls">Noworodek (NLS)</a><a href="#al-peds">Normy u dzieci</a><a href="#al-rosc">Po powrocie krążenia</a></nav>
+
+  <section class="al" id="al-nzk">
+    <h2>Zatrzymanie krążenia u dorosłych (ALS)</h2>
+    <ol class="flow">
+      <li class="box">Brak reakcji i brak prawidłowego oddechu</li>
+      <li class="box">Wezwij zespół resuscytacyjny. RKO 30:2, podłącz defibrylator lub monitor, ogranicz przerwy w uciskaniu.</li>
+      <li class="box q">Oceń rytm</li>
+    </ol>
+    <div class="split">
+      <div class="col shock">
+        <h3>Do defibrylacji <small>VF, VT bez tętna</small></h3>
+        <ol class="flow">
+          <li class="box">1 wyładowanie (dwufazowo co najmniej 150 J; fala impulsowa 130–150 J), bez synchronizacji</li>
+          <li class="box">Od razu RKO przez 2 min, potem ponowna ocena rytmu</li>
+          <li class="box drug">Po 3. wyładowaniu: adrenalina 1 mg i amiodaron 300 mg</li>
+          <li class="box drug">Adrenalina 1 mg co 3–5 min. Po 5. wyładowaniu amiodaron 150 mg</li>
+        </ol>
+        <p class="al-note">Przy zatrzymaniu krążenia obserwowanym na monitorze (np. pracownia hemodynamiki) można wykonać do 3 wyładowań po kolei. Przy migotaniu opornym (utrzymuje się po 3 wyładowaniach) sprawdź położenie elektrody bocznej i rozważ ułożenie przednio-tylne. Nie stosuje się rutynowo podwójnej defibrylacji sekwencyjnej. VF defibryluj niezależnie od amplitudy.</p>
+      </div>
+      <div class="col noshock">
+        <h3>Nie do defibrylacji <small>PEA, asystolia</small></h3>
+        <ol class="flow">
+          <li class="box drug">Adrenalina 1 mg jak najszybciej</li>
+          <li class="box">RKO przez 2 min, potem ponowna ocena rytmu</li>
+          <li class="box drug">Adrenalina 1 mg co 3–5 min</li>
+        </ol>
+        <p class="al-note">Przy asystolii sprawdź elektrody, odprowadzenie i wzmocnienie. Płaska linia bywa artefaktem.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>W trakcie RKO</h3><ul>
+        <li>Uciśnięcia wysokiej jakości, zmiana ratownika co 2 min, minimalne przerwy</li>
+        <li>Tlen, kapnografia falowa; po zabezpieczeniu dróg oddechowych uciśnięcia bez przerw</li>
+        <li>Drogi oddechowe: przyrząd nadgłośniowy (preferowany i-gel) lub intubacja – tylko przez osoby z dużą skutecznością; położenie rurki potwierdź kapnografią</li>
+        <li>Najpierw dostęp dożylny; doszpikowy, gdy 2 próby dożylne się nie udadzą</li>
+        <li>Nie podawaj rutynowo wapnia, wodorowęglanu sodu ani kortykosteroidów; nie chłodź pacjenta w trakcie RKO</li>
+        <li>Rozważ USG, mechaniczne uciskanie, koronarografię, ECPR</li>
+      </ul></div>
+      <div class="card"><h3>Odwracalne przyczyny: 4H i 4T</h3><div class="ht">
+        <ul><li>Hipoksja</li><li>Hipowolemia</li><li>Hipo- lub hiperkaliemia, zaburzenia metaboliczne</li><li>Hipotermia lub hipertermia</li></ul>
+        <ul><li>Zakrzepica (wieńcowa lub płucna)</li><li>Tamponada osierdzia</li><li>Toksyny</li><li>Odma prężna</li></ul>
+      </div></div>
+    </div>
+
+  </section>
+
+  <section class="al" id="al-brady">
+    <h2>Bradykardia</h2>
+    <ol class="flow">
+      <li class="box">Ocena ABCDE, tlen jeśli potrzebny, dostęp i.v., monitor, 12-odprowadzeniowe EKG, szukaj przyczyn (np. elektrolity, leki)</li>
+      <li class="box q">Czy są objawy zagrożenia życia? <span>wstrząs · omdlenie · niedokrwienie mięśnia sercowego · niewydolność serca</span></li>
+    </ol>
+    <div class="split">
+      <div class="col shock">
+        <h3>Tak</h3>
+        <ol class="flow">
+          <li class="box drug">Atropina 500 µg i.v./i.o., powtarzaj co 3–5 min do łącznie 3 mg</li>
+          <li class="box">Brak poprawy?</li>
+          <li class="box drug">Izoprenalina 5 µg/min lub adrenalina 2–10 µg/min i.v. (inne leki zależnie od przyczyny)</li>
+          <li class="box">Stymulacja przezskórna. Wezwij specjalistę: stymulacja przezżylna</li>
+        </ol>
+        <p class="note">Po przeszczepie serca lub urazie rdzenia: nie atropina – aminofilina 100–200 mg i.v. powoli. Zatrucie beta-blokerem lub blokerem kanału wapniowego: rozważ glukagon.</p>
+      </div>
+      <div class="col noshock">
+        <h3>Nie: czy jest ryzyko asystolii?</h3>
+        <ul class="risk"><li>Niedawna asystolia</li><li>Blok AV II stopnia typu Mobitz II</li><li>Całkowity blok z szerokimi QRS</li><li>Pauza komorowa powyżej 3 s</li></ul>
+        <ol class="flow"><li class="box">Tak: przygotuj stymulację, wezwij specjalistę</li><li class="box">Nie: obserwuj i monitoruj</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="al" id="al-tachy">
+    <h2>Tachykardia z tętnem</h2>
+    <ol class="flow">
+      <li class="box">Ocena ABCDE, tlen jeśli potrzebny, dostęp i.v., monitor, 12-odprowadzeniowe EKG, szukaj przyczyn</li>
+      <li class="box q">Czy są objawy zagrożenia życia? <span>wstrząs · omdlenie · niedokrwienie mięśnia sercowego · niewydolność serca</span></li>
+    </ol>
+    <div class="split">
+      <div class="col shock">
+        <h3>Tak: niestabilny</h3>
+        <ol class="flow">
+          <li class="box">Kardiowersja zsynchronizowana (SYNC), do 3 prób, w sedacji lub znieczuleniu</li>
+          <li class="box drug">Jeśli nieskuteczna: amiodaron 300 mg i.v. w 10–20 min, ponowna kardiowersja, potem amiodaron 900 mg w 24 h</li>
+        </ol>
+        <table class="crit en"><tbody>
+          <tr><th scope="row">Migotanie przedsionków</th><td>maksymalna energia od razu (bez stopniowania)</td></tr>
+          <tr><th scope="row">Trzepotanie, SVT</th><td>70–120 J, potem stopniowo więcej</td></tr>
+          <tr><th scope="row">VT z tętnem</th><td>120–150 J, potem więcej</td></tr>
+          <tr><th scope="row">Polimorficzny VT</th><td>wyładowanie bez synchronizacji</td></tr>
+        </tbody></table>
+      </div>
+      <div class="col noshock">
+        <h3>Nie: stabilny</h3>
+        <div class="grid4">
+          <div class="mini"><b>Szerokie QRS, miarowy</b><p>Traktuj jak VT: amiodaron 300 mg i.v. w 10–60 min. Wcześniej potwierdzony SVT z blokiem odnogi: jak przy wąskich.</p></div>
+          <div class="mini"><b>Szerokie QRS, niemiarowy</b><p>Wezwij specjalistę. Możliwe: AF z blokiem odnogi, AF z preekscytacją (bez adenozyny, digoksyny, werapamilu), torsades – magnez 2 g w 10 min.</p></div>
+          <div class="mini"><b>Wąskie QRS, miarowy</b><p>Próby wagalne, potem adenozyna 6 mg szybko i.v., jeśli bez efektu 12 mg, potem 18 mg. Monitoruj EKG.</p></div>
+          <div class="mini"><b>Wąskie QRS, niemiarowy</b><p>Najpewniej AF: kontrola częstości beta-blokerem lub diltiazemem; przy niewydolności serca digoksyna lub amiodaron. Powyżej 48 h – leczenie przeciwkrzepliwe.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="al" id="al-rosc">
+    <h2>Po powrocie spontanicznego krążenia (ROSC)</h2>
+    <div class="two">
+      <div class="card"><h3>Od razu</h3><ul>
+        <li>Ocena ABCDE, zabezpieczenie dróg oddechowych, kapnografia</li>
+        <li>SpO<sub>2</sub> 94–98%, prawidłowe PaCO<sub>2</sub></li>
+        <li>12-odprowadzeniowe EKG, dostęp i.v., ciśnienie skurczowe ponad 100 mmHg (średnie ponad 65 mmHg)</li>
+      </ul></div>
+      <div class="card"><h3>Dalej</h3><ul>
+        <li>Przyczyna sercowa? Rozważ pilną koronarografię (zwłaszcza przy uniesieniu ST)</li>
+        <li>Kontrola temperatury, unikanie gorączki</li>
+        <li>Opieka na intensywnej terapii, ocena rokowania nie wcześniej niż po 72 h</li>
+      </ul></div>
+    </div>
+  </section>
+  <section class="al" id="al-nls">
+    <h2>Resuscytacja noworodka (NLS)</h2>
+    <ol class="flow">
+      <li class="box">Poród: osusz i ogrzej noworodka, zabezpiecz przed wychłodzeniem, rozpocznij pomiar czasu</li>
+      <li class="box q">Oceń napięcie mięśniowe, oddech i częstość akcji serca</li>
+      <li class="box">Nie oddycha lub oddycha nieregularnie: udrożnij drogi oddechowe (głowa w pozycji neutralnej)</li>
+      <li class="box drug">5 oddechów rozprężających po 2–3 s (u donoszonych powietrzem), monitoruj SpO₂ i EKG</li>
+      <li class="box q">Ponowna ocena: czy klatka się unosi? Jeśli nie – popraw maskę, pozycję, rozważ drugą osobę i kolejne oddechy rozprężające</li>
+      <li class="box">Klatka się unosi: wentylacja 30 oddechów/min, oceniaj HR co 30 s</li>
+      <li class="box q">HR poniżej 60/min mimo 30 s skutecznej wentylacji?</li>
+      <li class="box drug">Uciśnięcia klatki piersiowej 3:1 (90 uciśnięć i 30 oddechów/min), tlen 100%, dostęp (żyła pępowinowa lub i.o.), adrenalina 10–30 µg/kg, rozważ płyny 10 ml/kg</li>
+    </ol>
+    <table class="crit en"><tbody>
+      <tr><th scope="row">Docelowa SpO₂ (przedprzewodowa)</th><td>2 min: 65% · 5 min: 85% · 10 min: 90%</td></tr>
+      <tr><th scope="row">Wentylacja</th><td>30/min, ciśnienie rozprężające ok. 30 cm H₂O (wcześniaki 25)</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="al" id="al-peds">
+    <h2>Normy parametrów u dzieci</h2>
+    <div class="tw-scroll"><table class="crit peds-norms"><thead><tr><th>Wiek</th><th>Tętno /min</th><th>Oddechy /min</th><th>BP skurczowe</th><th>Masa (orient.)</th></tr></thead><tbody>
+      <tr><th scope="row">Noworodek</th><td>110–160</td><td>40–60</td><td>60–80</td><td>3,5 kg</td></tr>
+      <tr><th scope="row">Niemowlę (do 1 r.ż.)</th><td>100–160</td><td>30–50</td><td>70–90</td><td>4–10 kg</td></tr>
+      <tr><th scope="row">1–2 lata</th><td>90–150</td><td>25–40</td><td>80–95</td><td>10–12 kg</td></tr>
+      <tr><th scope="row">2–5 lat</th><td>80–140</td><td>20–30</td><td>80–100</td><td>12–18 kg</td></tr>
+      <tr><th scope="row">5–12 lat</th><td>70–120</td><td>15–25</td><td>90–110</td><td>18–40 kg</td></tr>
+      <tr><th scope="row">Powyżej 12 lat</th><td>60–100</td><td>12–20</td><td>100–120</td><td>jak dorosły</td></tr>
+    </tbody></table></div>
+    <p class="note">Hipotensja u dziecka 1–10 lat: skurczowe poniżej 70 + (2 × wiek). W EKG: krótszy PR i QRS, u niemowląt prawogram i wysoki R w V1. SVT: powyżej 220/min u niemowlęcia, powyżej 180/min u dziecka.</p>
+  </section>
+  <p class="note">Skrót do nauki, opracowany na podstawie wytycznych ERC 2021 i 2025 (zalecenia ALS dla dorosłych). W praktyce obowiązują pełne wytyczne Polskiej Rady Resuscytacji / ERC i protokoły Twojej jednostki. Sprawdź dawki przed użyciem.</p>
+</div>
+
+  </section>
+  
+  <footer class="pw-foot"><span><b>Puls Wiedzy</b> · pulswiedzy.pl</span><span>Nauka EKG, ALS i ratownictwa</span><span class="pw-author">Autor: Bartłomiej Miłak</span></footer>
+{% endverbatim %}

@@ -1,0 +1,15 @@
+{% load research_tags %}
+<details class="card"{% if open %} open{% endif %}><summary><b>Analiza pytań testu</b> <span class="mut">– trudność, moc różnicująca, rzetelność (KR-20)</span></summary>
+  <p class="mut">Liczone na teście wstępnym (przed nauką). <b>Trudność p</b> to odsetek poprawnych odpowiedzi; najlepiej mieści się w przedziale 0,20–0,90.
+  <b>Moc różnicująca r</b> to korelacja pytania z sumą pozostałych pytań: od 0,20 w górę pytanie dobrze odróżnia osoby, które umieją więcej. Wartość ujemna zwykle oznacza błąd w kluczu odpowiedzi.
+  <b>KR-20</b> to rzetelność testu: 0,7 wystarcza w badaniach, 0,8 jest dobrą wartością. Przy mniej niż 30 osobach na wersję traktuj wyniki jako orientacyjne.</p>
+  {% for f in ia %}
+  <h4>Wersja {{ f.form }} <small class="mut">n = {{ f.n }} (test wstępny){% if f.n_post %}, {{ f.n_post }} (test końcowy){% endif %}</small></h4>
+  {% if f.n %}
+  <div class="ia-sum"><span>KR-20 całego testu: <b class="mono">{{ f.kr20|n1:2 }}</b> ({{ f.kr20_label }})</span><span>część EKG: <b class="mono">{{ f.kr20_ecg|n1:2 }}</b></span><span>część ALS: <b class="mono">{{ f.kr20_als|n1:2 }}</b></span><span>pytania do przejrzenia: <b class="mono">{{ f.flagged }}</b></span></div>
+  <div class="tbl-scroll"><table class="crit stat-tbl ia-tbl"><thead><tr><th scope="col">Nr</th><th scope="col">Pytanie</th><th scope="col">p przed</th><th scope="col">p po</th><th scope="col">r</th><th scope="col">Uwagi</th></tr></thead><tbody>
+  {% for it in f.items %}<tr class="{{ it.lvl }}"><th scope="row" class="mono">{{ it.sec }} {{ it.no }}</th><td class="q">{{ it.label }}</td><td class="mono">{{ it.p|n1:2 }}</td><td class="mono">{{ it.p_post|n1:2 }}</td><td class="mono">{{ it.r|n1:2 }}</td><td class="note">{{ it.note|default:"–" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">Brak testów wstępnych w tej wersji.</p>{% endif %}
+  {% endfor %}
+</details>

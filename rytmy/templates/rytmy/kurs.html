@@ -1,0 +1,38 @@
+{% extends "rytmy/base.html" %}
+{% block title %}{{ c.name }} · Puls Wiedzy{% endblock %}
+{% block content %}
+<section class="page-dj">
+  <div class="sum-head"><div><span class="label"><a href="{% url 'rytmy:kursy' %}">Kursy</a></span><h2>{{ c.name }}</h2>
+    {% if owner %}<p class="mut">Kod dla kursantów: <b class="mono course-code">{{ c.code }}</b> · kursanci wpisują go na stronie <span class="mono">{{ join_url }}</span> (trzeba mieć konto).</p>{% else %}<p class="mut">Prowadzący: {{ c.owner.username }}</p>{% endif %}</div>
+    {% if owner %}<a class="btn alt" href="{% url 'rytmy:kurs_csv' c.code %}">Eksport do Excela (CSV)</a>{% endif %}</div>
+
+  {% if owner %}
+  <div class="card"><h3 class="ct" data-ic="res">Postęp grupy <small>ostatnie 7 dni i prace domowe</small></h3>
+    {% if rows %}<div class="tbl-scroll"><table class="crit course-tbl"><thead><tr><th scope="col">Kursant</th><th scope="col">Paski (7 dni)</th><th scope="col">Czysto</th><th scope="col">Najlepszy egzamin</th>{% for h, d in hws %}<th scope="col">{{ h.title }}</th>{% endfor %}<th scope="col"><span class="sr-only">Usuń</span></th></tr></thead><tbody>
+      {% for r in rows %}<tr><th scope="row">{{ r.m.user.username }}</th><td class="mono">{{ r.n7 }}</td><td class="mono">{% if r.pct7 is not None %}{{ r.pct7 }}%{% else %}–{% endif %}</td><td class="mono">{% if r.exam is not None %}{{ r.exam }}%{% else %}–{% endif %}</td>
+        {% for v in r.hw %}<td><span class="dot {% if v.2 %}ok{% else %}bad{% endif %}"></span><span class="mono">{{ v.0 }}/{{ v.1 }}</span></td>{% endfor %}
+        <td><form method="post" onsubmit="return confirm('Usunąć kursanta z kursu?')">{% csrf_token %}<input type="hidden" name="action" value="kick"><input type="hidden" name="id" value="{{ r.m.id }}"><button class="btn alt sm" type="submit">Usuń</button></form></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="empty">Nikt jeszcze nie dołączył. Podaj kursantom kod <b class="mono">{{ c.code }}</b>.</p>{% endif %}
+  </div>
+  <div class="card"><h3 class="ct" data-ic="algo">Prace domowe</h3>
+    {% if hws %}<table class="crit"><tbody>{% for h, d in hws %}<tr><th scope="row">{{ h.title }}</th><td>{% if h.kind == "exam" %}egzamin min. {{ h.min_pct }}%{% else %}{{ h.count }} rozpoznanych pasków{% endif %} · do {{ h.due|date:"j E Y" }}{% if h.due < today %} (po terminie){% endif %} · zaliczyło {{ d }}/{{ rows|length }}
+      <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="delhw"><input type="hidden" name="id" value="{{ h.id }}"><button class="btn alt sm" type="submit">Usuń</button></form></td></tr>{% endfor %}</tbody></table>{% endif %}
+    <form method="post" class="hw-form">{% csrf_token %}<input type="hidden" name="action" value="hw">
+      <label class="fld" for="hwt">Tytuł<input class="inp" id="hwt" name="title" maxlength="120" required placeholder="np. Bloki AV"></label>
+      <label class="fld" for="hwk">Rodzaj<select class="inp" id="hwk" name="kind"><option value="strips">Rozpoznane paski w quizie</option><option value="exam">Egzamin z minimalnym wynikiem</option></select></label>
+      <label class="fld" for="hwc">Liczba pasków<input class="inp" id="hwc" name="count" type="number" min="1" max="500" value="20"></label>
+      <label class="fld" for="hwp">Min. wynik egzaminu (%)<input class="inp" id="hwp" name="min_pct" type="number" min="1" max="100" value="80"></label>
+      <label class="fld" for="hwd">Termin<input class="inp" id="hwd" name="due" type="date" required></label>
+      <div class="actions"><button class="btn" type="submit">Zadaj pracę</button></div>
+    </form>
+  </div>
+  {% else %}
+  <div class="card"><h3 class="ct" data-ic="algo">Moje prace domowe</h3>
+    {% if mine %}<table class="crit"><tbody>{% for h, v, goal, ok in mine %}<tr><th scope="row">{{ h.title }}</th><td><span class="dot {% if ok %}ok{% else %}bad{% endif %}"></span>{% if h.kind == "exam" %}najlepszy egzamin {{ v }}% z wymaganych {{ goal }}%{% else %}{{ v }}/{{ goal }} rozpoznanych pasków{% endif %} · do {{ h.due|date:"j E Y" }}{% if ok %} · zaliczone{% elif h.due < today %} · po terminie{% endif %}
+      {% if not ok %}<a class="btn alt sm" href="{% url 'rytmy:quiz' %}">Do quizu</a>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">Prowadzący nie zadał jeszcze prac.</p>{% endif %}
+    <p class="mut">Liczą się odpowiedzi udzielone po zalogowaniu, od dnia zadania pracy do końca terminu.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

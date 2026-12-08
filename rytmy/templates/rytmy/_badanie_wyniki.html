@@ -1,0 +1,23 @@
+{% load research_tags %}
+{% for o in r.outcomes %}
+<div class="card res-out"><h3 class="ct" data-ic="res">{{ o.label }} <small>% poprawnych odpowiedzi</small></h3>
+  {% if r.groups|length > 1 %}<div class="viz-legend" aria-hidden="true"><span><i class="sw s1"></i>Interwencja (platforma)</span><span><i class="sw s2"></i>Kontrola</span></div>{% endif %}
+  <div class="viz-row">
+    <figure class="viz"><figcaption>Średnia z 95% przedziałem ufności</figcaption>{{ o.svg_means|safe }}</figure>
+    <figure class="viz"><figcaption>Przyrost u każdego uczestnika (pp), kreska = średnia</figcaption>{{ o.svg_gains|safe }}</figure>
+  </div>
+  <div class="tbl-scroll"><table class="crit stat-tbl"><thead><tr><th scope="col">Grupa</th><th scope="col">n</th><th scope="col">Przed M (SD)</th><th scope="col">Po M (SD)</th><th scope="col">Przyrost M [95% CI]</th><th scope="col">t (df), p</th><th scope="col">d<sub>z</sub></th><th scope="col">Wilcoxon p</th></tr></thead><tbody>
+  {% for g in o.groups %}<tr><th scope="row">{{ g.name }}</th><td class="mono">{{ g.n }}</td>
+    {% if g.n %}<td class="mono">{{ g.pre.mean|n1 }} ({{ g.pre.sd|n1 }})</td><td class="mono">{{ g.post.mean|n1 }} ({{ g.post.sd|n1 }})</td>
+    <td class="mono">{% if g.paired %}{{ g.paired.diff|n1 }} [{{ g.paired.ci|ci }}]{% else %}{{ g.gain.mean|n1 }}{% endif %}</td>
+    <td class="mono">{% if g.paired %}t({{ g.paired.df }}) = {{ g.paired.t|n1:2 }}, p {% if g.paired.p < 0.001 %}{{ g.paired.p|pv }}{% else %}= {{ g.paired.p|pv }}{% endif %}{% else %}–{% endif %}</td>
+    <td class="mono">{% if g.paired %}{{ g.paired.dz|n1:2 }}{% else %}–{% endif %}</td><td class="mono">{% if g.wilcoxon %}{{ g.wilcoxon.p|pv }}{% else %}–{% endif %}</td>
+    {% else %}<td colspan="6" class="mut">brak kompletnych danych</td>{% endif %}</tr>{% endfor %}
+  </tbody></table></div>
+  {% if o.ancova %}<div class="tbl-scroll"><table class="crit stat-tbl"><thead><tr><th scope="col">Porównanie grup</th><th scope="col">Różnica [95% CI]</th><th scope="col">Statystyka</th><th scope="col">p</th><th scope="col">Wielkość efektu</th></tr></thead><tbody>
+    <tr><th scope="row">ANCOVA: wynik po, skorygowany o wynik przed <span class="mut">(analiza główna)</span></th><td class="mono">{{ o.ancova.effect|n1 }} [{{ o.ancova.ci|ci }}]</td><td class="mono">t({{ o.ancova.df }}) = {{ o.ancova.t|n1:2 }}</td><td class="mono">{{ o.ancova.p|pv }}</td><td class="mono">η²<sub>p</sub> = {{ o.ancova.eta2p|n1:2 }}</td></tr>
+    {% if o.welch %}<tr><th scope="row">Test t Welcha dla przyrostów</th><td class="mono">{{ o.welch.diff|n1 }} [{{ o.welch.ci|ci }}]</td><td class="mono">t({{ o.welch.df|n1 }}) = {{ o.welch.t|n1:2 }}</td><td class="mono">{{ o.welch.p|pv }}</td><td class="mono">g = {{ o.welch.g|n1:2 }}</td></tr>{% endif %}
+    {% if o.mw %}<tr><th scope="row">Mann–Whitney dla przyrostów</th><td>–</td><td class="mono">U = {{ o.mw.U|n1:0 }}, z = {{ o.mw.z|n1:2 }}</td><td class="mono">{{ o.mw.p|pv }}</td><td class="mono">r = {{ o.mw.r|n1:2 }}</td></tr>{% endif %}
+  </tbody></table></div>{% endif %}
+</div>
+{% endfor %}

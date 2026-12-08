@@ -1,0 +1,118 @@
+{% verbatim %}    <div class="card scn">
+      <h3 class="ct" data-ic="scn">Scenariusz z oceną</h3>
+      <div class="scn-row"><label class="sr" for="scnSel">Scenariusz</label><select id="scnSel" data-scn-select></select><button type="button" class="btn" data-scn-start>Rozpocznij scenariusz</button><button type="button" class="btn alt" data-scn-stop>Zakończ i oceń</button><button type="button" class="btn alt" data-scn-osce>Egzamin praktyczny (OSCE)</button><label class="chk"><input type="checkbox" data-s-events checked> Zdarzenia losowe</label></div>
+      <div class="scn-event" data-scn-event hidden role="alert"></div>
+      <div class="scn-task" data-scn-task hidden></div>
+      <div data-scn-sum hidden style="display:grid;gap:12px"></div>
+    </div>
+    <div class="sim-bar">
+      <label for="sRhythm">Albo wybierz rytm<select id="sRhythm" data-s-rhythm></select></label>
+      <label for="sState">Stan pacjenta<select id="sState" data-s-state></select></label>
+      <button type="button" class="btn alt" data-s-random>Losowy przypadek</button>
+    </div>
+    <p class="patient" data-s-now></p>
+    <div data-devwrap>
+<div class="defib" data-device>
+  <div class="d-top">
+    <span class="d-screw" aria-hidden="true"></span>
+    <span class="d-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l2-5 3 10 3-13 2 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Monitor-defibrylator <b>DS-12</b></span>
+    <span class="d-grille" aria-hidden="true"></span>
+    <span class="d-leds"><span><i class="on"></i>Zasilanie</span><span><i data-led="sync"></i>Sync</span><span data-pled><i data-led="pace"></i>Stym.</span></span>
+    <span class="d-screw" aria-hidden="true"></span>
+  </div>
+  <div class="d-main">
+    <div class="d-bezel">
+      <div class="d-screen" data-screen>
+        <div class="s-bar">
+          <span class="s-mode" data-mode>RĘCZNY · DOROSŁY</span>
+          <span data-ctx class="s-ctx"></span><span class="s-cpr" data-cprbox hidden>RKO <b data-cprtime>0:00</b> · cykl <b data-cprcycle>1</b></span><span class="s-remind" data-remind hidden></span>
+          <span class="s-right"><span class="s-batt" aria-label="Bateria"><i></i></span><span data-clock class="mono"></span></span>
+        </div>
+        <div class="s-body">
+          <div class="s-traces" data-scope role="img" aria-label="Zapis EKG na monitorze"></div>
+          <div class="s-num">
+            <div class="n-hr">
+              <small>HR <svg data-heart viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13.5S1 9.3 1 4.6A3.6 3.6 0 0 1 8 3a3.6 3.6 0 0 1 7 1.6c0 4.7-7 8.9-7 8.9z" fill="currentColor"/></svg></small>
+              <div class="n-val"><b data-hr>---</b><span class="n-lim">120<br>50</span></div>
+              <span class="n-unit">/min</span>
+            </div>
+            <div class="n-spo2">
+              <small>SpO<sub>2</sub></small>
+              <div class="n-val"><b data-spo2>---</b><span class="n-bar"><i data-pbar></i></span></div>
+              <span class="n-unit">%</span>
+            </div>
+            <div class="n-nibp"><small>NIBP <span data-nibpt></span></small><div class="n-val"><b data-nibp>---/---</b></div><span class="n-unit" data-nibpm>mmHg</span></div>
+            <div class="n-co2"><small>EtCO<sub>2</sub></small><div class="n-val"><b data-co2>---</b></div><span class="n-unit">mmHg · <span data-co2rr>--</span>/min</span></div>
+            <div class="n-pace" data-pacebox hidden><small>STYMULATOR</small><div class="n-val"><b data-prate>70</b></div><span class="n-unit" data-pma>0 mA</span></div>
+          </div>
+        </div>
+        <div class="s-msg">
+          <span class="s-energy" data-energybox><small data-emode>DEFIB</small><b data-energy>200</b><small>J</small><span class="s-charge"><i data-chargebar></i></span></span>
+          <span data-msg class="s-text"></span>
+          <span data-calout class="s-cal"></span>
+        </div>
+      </div>
+    </div>
+    <div class="d-side">
+      <div class="k-group">
+        <span class="k-lbl"><i class="k-num">1</i>Wybór energii</span>
+        <div class="k-rocker"><button type="button" class="key" data-k="eDown" aria-label="Mniej energii"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="key" data-k="eUp" aria-label="Więcej energii"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      </div>
+      <button type="button" class="key k-charge" data-k="charge"><i class="k-num">2</i><span data-chargelbl>Ładuj</span></button>
+      <button type="button" class="key k-shock" data-k="shock"><i class="k-num">3</i><span class="k-bolt"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M9.5 0 1 11.5h6L5.5 20 15 7.5H9z" fill="currentColor"/></svg></span>Wyładowanie</button>
+      <button type="button" class="key k-sync" data-k="sync" aria-pressed="false"><i class="k-led"></i>Sync</button>
+      <div class="k-pacer" data-pacer hidden>
+        <button type="button" class="key k-pace" data-k="pace" aria-pressed="false"><i class="k-led"></i>Stymulator</button>
+        <div class="k-row"><span>Częst.</span><button type="button" class="key" data-k="rDown" aria-label="Wolniej">−</button><button type="button" class="key" data-k="rUp" aria-label="Szybciej">+</button></div>
+        <div class="k-row"><span>mA</span><button type="button" class="key" data-k="mDown" aria-label="Mniej mA">−</button><button type="button" class="key" data-k="mUp" aria-label="Więcej mA">+</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="d-keys">
+    <button type="button" class="key" data-k="lead">Odpr.</button>
+    <button type="button" class="key" data-k="size">Rozmiar</button>
+    <button type="button" class="key" data-k="twelve">12 odpr.</button>
+    <button type="button" class="key" data-k="grid" aria-pressed="true"><i class="k-led"></i>Siatka</button>
+    <button type="button" class="key" data-k="sound" aria-pressed="true"><i class="k-led"></i>Dźwięk</button>
+    <button type="button" class="key" data-k="freeze" aria-pressed="false"><i class="k-led"></i>Zamroź</button>
+    <button type="button" class="key" data-k="aed" aria-pressed="false"><i class="k-led"></i>Tryb AED</button>
+    <button type="button" class="key" data-k="nibp">NIBP</button>
+  </div>
+</div>
+<div class="twelve" data-twelve hidden>
+  <div class="tw-head"><span class="label">Wydruk 12-odprowadzeniowy · 25 mm/s · 10 mm/mV</span><button type="button" class="btn-ghost" data-k="twelveClose">Zamknij</button></div>
+  <div class="tw-scroll"><canvas data-twcanvas></canvas></div>
+</div>
+
+
+    </div>
+    <div class="card"><h3 class="ct" data-ic="cv">Kardiowersja krok po kroku</h3><ol class="cv-list" data-cv></ol><p class="note">Kardiowersja = wyładowanie zsynchronizowane z załamkiem R u pacjenta z tętnem. Defibrylator czeka z wyładowaniem na najbliższy zespół QRS (znaczniki nad zapisem).</p></div>
+    <div class="card"><h3 class="ct" data-ic="pt">Pacjent <small>osłuchaj, zmierz, załóż sprzęt</small></h3><div data-s-patient></div></div>
+    <div class="card hts"><h3 class="ct" data-ic="mgmt">Odwracalne przyczyny – 4H i 4T <small>szukaj, zgłoś, usuń</small></h3>
+      <div class="hts-grid"><div><span class="label">4H</span><p>Hipoksja · Hipowolemia · Hipo-/hiperkaliemia i metaboliczne · Hipotermia</p></div><div><span class="label">4T</span><p>Zakrzepica (wieńcowa, płucna) · Tamponada · Toksyny · Odma prężna</p></div></div>
+      <div class="procs"><button type="button" class="btn alt" data-s-proc="usg">USG przyłóżkowe</button><button type="button" class="btn alt" data-s-proc="needle">Odbarczenie odmy</button><button type="button" class="btn alt" data-s-proc="pericard">Nakłucie osierdzia</button><button type="button" class="btn alt" data-s-proc="warm">Ogrzewanie czynne</button><button type="button" class="btn alt" data-s-proc="lysis">Tromboliza</button></div>
+      <div class="cause-row"><label for="sCause" class="label">Twoja diagnoza</label><select id="sCause" data-s-cause></select><button type="button" class="btn" data-s-cause-go>Zgłoś przyczynę</button></div>
+      <p class="note">Płyny (2 × 500 ml) i wodorowęglan sodu podajesz z paneli leków poniżej, wentylację – w zakładce „Drogi oddechowe” pacjenta.</p>
+    </div>
+    <div class="card acts2">
+      <div class="acts-btns"><button type="button" class="btn cpr-btn" data-s-cpr aria-pressed="false">Rozpocznij uciskanie (RKO)</button><button type="button" class="btn alt pads-btn" data-s-pads aria-pressed="false">Naklej elektrody</button><button type="button" class="btn alt" data-s-tele>Teletransmisja 12 odprowadzeń</button></div>
+      <div style="display:grid;gap:8px">
+        <label class="chk"><input type="checkbox" data-s-metro checked> Metronom 110/min</label>
+        <label class="chk"><input type="checkbox" data-s-voice> Komunikaty głosowe zespołu</label>
+        <div class="team"><span class="label">Uciska:</span> <b data-s-comp>Ty</b> · <span class="mono" data-s-comptime>0:00</span> <button type="button" class="btn-ghost" data-s-rotate>Zmiana uciskającego</button></div>
+        <div class="arts"><span class="label">Artefakty:</span>
+          <label><input type="checkbox" data-art="leadoff"> Odłączona elektroda</label>
+          <label><input type="checkbox" data-art="tremor"> Drżenie mięśni</label>
+          <label><input type="checkbox" data-art="mains"> Zakłócenia 50 Hz</label>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h3 class="ct" data-ic="syr">Leki w ampułkach <small>wybierz, nabierz, rozcieńcz i podaj</small></h3><div data-s-syringe></div></div>
+    <div class="card eq" data-s-equip></div>
+    <div class="card"><h3 class="ct" data-ic="oth">Inne leki i płyny <small>tabletki, nebulizacje, aerozol, wlewy</small></h3><div class="drugs" data-s-other></div></div>
+    <div class="below">
+      <div class="card"><div class="sum-head"><h3 class="ct" data-ic="log">Dziennik</h3><button type="button" class="btn-ghost" data-s-mcr>Karta MCR</button></div><ol class="log" data-s-log></ol></div>
+      <div class="card" data-s-mgmt></div>
+    </div>
+    <div class="card" data-s-mcrbox hidden></div>
+    <p class="note">Symulator upraszcza reakcje pacjenta: skuteczność wyładowań i leków jest losowa. Służy do ćwiczenia kolejności działań, nie do oceny prawdziwej sytuacji.</p>{% endverbatim %}

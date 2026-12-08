@@ -1,0 +1,11 @@
+{% extends "rytmy/base.html" %}
+{% block content %}<section class="page-dj"><div class="card narrow">
+  <h2>Ekran kursanta</h2>
+  {% if need_nick %}<p class="mut">Sala <b class="mono">{{ code }}</b>. Podaj imię lub pseudonim – prowadzący zobaczy je w rankingu.</p>{% else %}<p class="mut">Wpisz kod sali, który podał prowadzący, i swoje imię.</p>{% endif %}
+  <form method="get" class="form-dj">
+    <p><label for="kod">Kod sali</label><input id="kod" name="kod" maxlength="8" value="{{ code }}" placeholder="np. K7M2Q" autocapitalize="characters" autocomplete="off" required style="text-transform:uppercase"></p>
+    <p><label for="imie">Imię lub pseudonim</label><input id="imie" name="imie" maxlength="40" value="{{ nick }}" placeholder="np. Ania K." autocomplete="nickname" required></p>
+    <button class="btn" type="submit">Dołącz</button>
+  </form>
+  {% if error %}<p class="fb bad">Nie ma sali o takim kodzie.</p>{% endif %}
+</div></section>{% endblock %}

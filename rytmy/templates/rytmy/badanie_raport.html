@@ -1,0 +1,85 @@
+{% load research_tags %}<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raport · {{ st.name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root { --fg: #102a43; --mut: #5a6b7e; --line: #dfe6ee; --bg: #ffffff; --s1: #257de0; --s2: #f47230; }
+@page { size: A4; margin: 16mm 15mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 10.5pt/1.5 "Instrument Sans", system-ui, sans-serif; }
+.page { max-width: 180mm; margin: 0 auto; padding: 16px; }
+h1 { font-size: 18pt; line-height: 1.2; margin: 0 0 4px; } h2 { font-size: 12.5pt; margin: 22px 0 8px; break-after: avoid; }
+h3 { font-size: 11pt; margin: 16px 0 6px; break-after: avoid; }
+.mut { color: var(--mut); } .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .92em; }
+.demo { border: 2px solid #c0392b; color: #8e1c12; padding: 8px 12px; border-radius: 6px; font-weight: 600; margin: 10px 0; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; break-inside: avoid; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { border-bottom: 1.5px solid var(--fg); font-weight: 600; }
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; }
+figure { margin: 0; } figcaption { font-size: 8.5pt; color: var(--mut); margin-bottom: 4px; }
+svg { width: 100%; height: auto; display: block; }
+.grid { stroke: var(--line); stroke-width: 1; } .grid.zero { stroke: var(--mut); }
+.ax { fill: var(--mut); font-size: 11px; } .lbl { fill: var(--fg); font-size: 12px; font-weight: 600; }
+.s1 { stroke: var(--s1); fill: var(--s1); } .s2 { stroke: var(--s2); fill: var(--s2); }
+.ln { stroke-width: 2; fill: none; } .ci { stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.pt { stroke: var(--bg); stroke-width: 2; } .dot { stroke: var(--bg); stroke-width: 1.5; opacity: .85; } .mean { stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; }
+.legend { display: flex; gap: 16px; font-size: 9pt; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.bar { display: flex; gap: 8px; margin-bottom: 14px; } .bar button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--fg); background: var(--fg); color: #fff; cursor: pointer; }
+.consort { width: 100%; max-width: 165mm; height: auto; display: block; color: var(--mut); margin: 4px 0 8px; }
+.consort .cb { fill: #fff; stroke: var(--line); stroke-width: 1.5; } .consort .cb.hd { stroke: var(--fg); }
+.consort .ct { fill: var(--fg); font-size: 13px; font-weight: 600; } .consort .cs { fill: var(--mut); font-size: 12.5px; font-family: "JetBrains Mono", monospace; }
+.consort .ca { stroke: currentColor; stroke-width: 1.5; fill: none; }
+.ia td.q { width: 52%; } .ia th { white-space: nowrap; } .ia tr { break-inside: avoid; } table.ia { break-inside: auto; } .ia-sec + .ia-sec { break-before: page; } .ia tr.warn td.note { color: #a05a00; font-weight: 600; } .ia tr.bad td.note { color: #b3261e; font-weight: 600; }
+.flow { break-inside: avoid; }
+.out { break-inside: avoid; }
+@media print { .bar { display: none; } .page { padding: 0; } }
+</style></head>
+<body><div class="page">
+<div class="bar"><button type="button" onclick="print()">Drukuj / zapisz jako PDF</button></div>
+{% if st.demo %}<p class="demo">DANE SYMULOWANE – przykład raportu. Liczby wygenerował komputer; nie są to wyniki żadnego badania i nie wolno ich cytować.</p>{% endif %}
+<p class="mut">Puls Wiedzy · raport z badania · {{ today|date:"j E Y" }}</p>
+<h1>{{ st.name }}</h1>
+<p class="mut">Schemat: {{ st.get_design_display|lower }}. Wyniki w % poprawnych odpowiedzi (test: 12 zapisów EKG + 10 pytań ALS). Analiza: osoby z kompletem testów.</p>
+
+<h2>Wyniki – szkic opisu</h2>
+{% for p in text %}<p>{{ p }}</p>{% endfor %}
+
+<section class="flow"><h2>Przepływ uczestników</h2>
+{{ consort|safe }}
+<table><thead><tr><th>Grupa</th><th>Zgoda i przydział</th><th>Test wstępny</th><th>Oba testy</th><th>SUS</th></tr></thead><tbody>
+{% for g in r.groups %}{% with f=r.flow|get:g %}<tr><th>{% if g == "I" %}Interwencja{% else %}Kontrola{% endif %}</th><td class="mono">{{ f.n }}</td><td class="mono">{{ f.pre }}</td><td class="mono">{{ f.post }}</td><td class="mono">{% if g == "I" %}{{ f.sus }}{% else %}–{% endif %}</td></tr>{% endwith %}{% endfor %}
+</tbody></table></section>
+
+{% for o in r.outcomes %}<section class="out">
+<h2>{{ forloop.counter }}. {{ o.label }}</h2>
+{% if r.groups|length > 1 %}<div class="legend"><span><i style="background:var(--s1)"></i>Interwencja (platforma)</span><span><i style="background:var(--s2)"></i>Kontrola</span></div>{% endif %}
+<div class="figs"><figure><figcaption>Średnia z 95% CI</figcaption>{{ o.svg_means|safe }}</figure><figure><figcaption>Przyrost u każdego uczestnika (pp); kreska = średnia</figcaption>{{ o.svg_gains|safe }}</figure></div>
+<table><thead><tr><th>Grupa</th><th>n</th><th>Przed M (SD)</th><th>Po M (SD)</th><th>Przyrost [95% CI]</th><th>t (df)</th><th>p</th><th>d<sub>z</sub></th></tr></thead><tbody>
+{% for g in o.groups %}{% if g.paired %}<tr><th>{{ g.name }}</th><td class="mono">{{ g.n }}</td><td class="mono">{{ g.pre.mean|n1 }} ({{ g.pre.sd|n1 }})</td><td class="mono">{{ g.post.mean|n1 }} ({{ g.post.sd|n1 }})</td><td class="mono">{{ g.paired.diff|n1 }} [{{ g.paired.ci|ci }}]</td><td class="mono">{{ g.paired.t|n1:2 }} ({{ g.paired.df }})</td><td class="mono">{{ g.paired.p|pv }}</td><td class="mono">{{ g.paired.dz|n1:2 }}</td></tr>{% endif %}{% endfor %}
+</tbody></table>
+{% if o.ancova %}<table><thead><tr><th>Porównanie grup</th><th>Różnica [95% CI]</th><th>Statystyka</th><th>p</th><th>Efekt</th></tr></thead><tbody>
+<tr><th>ANCOVA (po ~ grupa + przed)</th><td class="mono">{{ o.ancova.effect|n1 }} [{{ o.ancova.ci|ci }}]</td><td class="mono">t({{ o.ancova.df }}) = {{ o.ancova.t|n1:2 }}</td><td class="mono">{{ o.ancova.p|pv }}</td><td class="mono">η²p = {{ o.ancova.eta2p|n1:2 }}</td></tr>
+{% if o.welch %}<tr><th>Welch – przyrosty</th><td class="mono">{{ o.welch.diff|n1 }} [{{ o.welch.ci|ci }}]</td><td class="mono">t({{ o.welch.df|n1 }}) = {{ o.welch.t|n1:2 }}</td><td class="mono">{{ o.welch.p|pv }}</td><td class="mono">g = {{ o.welch.g|n1:2 }}</td></tr>{% endif %}
+{% if o.mw %}<tr><th>Mann–Whitney – przyrosty</th><td>–</td><td class="mono">U = {{ o.mw.U|n1:0 }}</td><td class="mono">{{ o.mw.p|pv }}</td><td class="mono">r = {{ o.mw.r|n1:2 }}</td></tr>{% endif %}
+</tbody></table>{% endif %}
+</section>{% endfor %}
+
+<h2>Aktywność i użyteczność</h2>
+<table><tbody>
+<tr><th>Ćwiczenia na osobę (interwencja), mediana [IQR]</th><td class="mono">{{ r.act.median|n1:0 }} [{{ r.act.q1|n1:0 }}–{{ r.act.q3|n1:0 }}]</td></tr>
+{% if r.corr %}<tr><th>Korelacja ćwiczeń z przyrostem (Spearman)</th><td class="mono">ρ = {{ r.corr.rho|n1:2 }}, p = {{ r.corr.p|pv }}, n = {{ r.corr.n }}</td></tr>{% endif %}
+{% if r.sus.n %}<tr><th>SUS, średnia (SD)</th><td class="mono">{{ r.sus.mean|n1 }} ({{ r.sus.sd|n1 }}), n = {{ r.sus.n }} – {{ r.sus_label }}</td></tr>{% endif %}
+{% for k, v in r.kinds %}<tr><th>– {{ k }}</th><td class="mono">{{ v }}</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>Analiza pytań testu</h2>
+<p class="mut">Test wstępny. p – trudność (odsetek poprawnych), r – skorygowana korelacja pozycji z sumą pozostałych pozycji, KR-20 – rzetelność (≥ 0,7 akceptowalna, ≥ 0,8 dobra).</p>
+{% for f in ia %}{% if f.n %}<section class="ia-sec"><h3>Wersja {{ f.form }} · n = {{ f.n }} · KR-20 = {{ f.kr20|n1:2 }} ({{ f.kr20_label }}; EKG {{ f.kr20_ecg|n1:2 }}, ALS {{ f.kr20_als|n1:2 }})</h3>
+<table class="ia"><thead><tr><th>Nr</th><th>Pytanie</th><th>p przed</th><th>p po</th><th>r</th><th>Uwagi</th></tr></thead><tbody>
+{% for it in f.items %}<tr class="{{ it.lvl }}"><th class="mono">{{ it.sec }} {{ it.no }}</th><td class="q">{{ it.label }}</td><td class="mono">{{ it.p|n1:2 }}</td><td class="mono">{{ it.p_post|n1:2 }}</td><td class="mono">{{ it.r|n1:2 }}</td><td class="note">{{ it.note|default:"–" }}</td></tr>{% endfor %}
+</tbody></table></section>{% endif %}{% endfor %}
+
+<h2>Metoda analizy</h2>
+<p>Wyniki wyrażono jako odsetek poprawnych odpowiedzi. Zmianę w obrębie grupy oceniono testem t dla prób zależnych (wielkość efektu d<sub>z</sub>), a przy rozkładzie odbiegającym od normalnego – testem Wilcoxona. Analizą główną różnicy między grupami była ANCOVA z wynikiem końcowym jako zmienną zależną, grupą jako czynnikiem i wynikiem wstępnym jako kowariantą; uzupełniająco porównano przyrosty testem t Welcha (g Hedgesa) i Manna–Whitneya. Związek aktywności z przyrostem oceniono korelacją Spearmana. Właściwości psychometryczne testu opisano trudnością i mocą różnicującą pozycji oraz współczynnikiem KR-20. Przyjęto poziom istotności α = 0,05 (dwustronnie). Obliczenia wykonał moduł statystyczny platformy (wyniki zgodne z SciPy); do publikacji zaleca się powtórzenie analizy w R lub SPSS na wyeksportowanym pliku CSV.</p>
+</div></body></html>

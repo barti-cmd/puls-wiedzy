@@ -1,0 +1,29 @@
+{% extends "rytmy/base.html" %}
+{% block title %}Kursy · Puls Wiedzy{% endblock %}
+{% block content %}
+<section class="page-dj">
+  <div class="sum-head"><div><span class="label">Kursy</span><h2>Grupy, prace domowe i postęp</h2>
+    <p class="mut">Instruktor zakłada kurs i podaje kursantom kod. Kursant dołącza kodem, a jego wyniki z quizu i egzaminów liczą się do prac domowych.</p></div></div>
+  {% if err %}<p class="fb bad" role="alert">{{ err }}</p>{% endif %}
+  <div class="grid2">
+    <form class="card" method="post">{% csrf_token %}<input type="hidden" name="action" value="join">
+      <h3 class="ct" data-ic="quiz">Dołącz do kursu</h3>
+      <label class="fld" for="jcode">Kod od instruktora</label>
+      <input class="inp mono" id="jcode" name="code" maxlength="8" autocomplete="off" required placeholder="np. K7M2QX">
+      <div class="actions"><button class="btn" type="submit">Dołącz</button></div>
+    </form>
+    <form class="card" method="post">{% csrf_token %}<input type="hidden" name="action" value="create">
+      <h3 class="ct" data-ic="algo">Załóż kurs (instruktor)</h3>
+      <label class="fld" for="cname">Nazwa kursu</label>
+      <input class="inp" id="cname" name="name" maxlength="120" required placeholder="np. Ratownictwo medyczne – rok 2">
+      <div class="actions"><button class="btn alt" type="submit">Utwórz</button></div>
+    </form>
+  </div>
+  <div class="card"><h3 class="ct" data-ic="res">Moje kursy</h3>
+    {% if own or joined %}<table class="crit"><tbody>
+      {% for c in own %}<tr><th scope="row"><a href="{% url 'rytmy:kurs' c.code %}">{{ c.name }}</a></th><td>prowadzisz · kod <b class="mono">{{ c.code }}</b> · kursantów: {{ c.n }}</td></tr>{% endfor %}
+      {% for c in joined %}<tr><th scope="row"><a href="{% url 'rytmy:kurs' c.code %}">{{ c.name }}</a></th><td>kursant · prowadzi {{ c.owner.username }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="empty">Nie należysz jeszcze do żadnego kursu.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

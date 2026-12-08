@@ -1,0 +1,4 @@
+<div class="res-top"><h2>{{ r.name }}</h2><span class="label">{{ r.name_en }}</span></div>
+<table class="crit"><tbody>{% for k, v in r.criteria %}<tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+<p class="tip">{{ r.tip }}</p>
+<p class="label" style="text-transform:none;letter-spacing:0">Częstość komór na tym pasku: <span class="mono" data-rate></span> · <a href="#atlas" data-atlas="{{ r.slug }}">więcej w atlasie</a></p>

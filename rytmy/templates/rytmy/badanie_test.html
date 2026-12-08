@@ -1,0 +1,13 @@
+{% extends "rytmy/base.html" %}{% load static %}
+{% block title %}{% if phase == "pre" %}Test wstępny{% else %}Test końcowy{% endif %} · {{ st.name }}{% endblock %}
+{% block content %}
+<section class="page-dj">
+  <div class="sum-head"><div><span class="label"><a href="{% url 'rytmy:badanie' st.code %}">{{ st.name }}</a></span><h2>{% if phase == "pre" %}Test wstępny{% else %}Test końcowy{% endif %}</h2></div></div>
+  <div class="card" id="rtest"><p class="mut">Ładowanie testu…</p></div>
+</section>
+{% endblock %}
+{% block scripts %}
+{{ cfg|json_script:"rtest-cfg" }}
+<script src="{% static 'rytmy/ekg.js' %}"></script>
+<script src="{% static 'rytmy/research.js' %}"></script>
+{% endblock %}

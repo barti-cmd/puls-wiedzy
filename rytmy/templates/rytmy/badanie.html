@@ -1,0 +1,59 @@
+{% extends "rytmy/base.html" %}{% load research_tags %}
+{% block title %}{{ st.name }} · Badanie{% endblock %}
+{% block content %}
+<section class="page-dj">
+  {% if st.demo %}<p class="demo-banner"><b>DANE SYMULOWANE.</b> To przykład działania panelu – liczby są wygenerowane komputerowo i nie są wynikami żadnego badania.</p>{% endif %}
+  <div class="sum-head"><div><span class="label"><a href="{% url 'rytmy:badania' %}">Badania</a> · {{ st.get_design_display }}</span><h2>{{ st.name }}</h2>
+    {% if not st.demo %}<p class="mut">Kod dla uczestników: <b class="mono course-code">{{ st.code }}</b> · wpisują go na <span class="mono">{{ join_url }}</span> (konto wymagane).</p>{% endif %}</div>
+    <div class="actions"><a class="btn alt" href="{% url 'rytmy:badanie_csv' st.code %}">Dane do SPSS/R (CSV)</a><a class="btn" href="{% url 'rytmy:badanie_raport' st.code %}" target="_blank" rel="noopener">Raport do druku / PDF</a></div></div>
+
+  {% if not st.demo %}
+  <div class="card"><h3 class="ct" data-ic="algo">Przebieg</h3>
+    <div class="toggles">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="recruiting"><button class="btn {% if not st.recruiting %}alt{% endif %} sm" type="submit" aria-pressed="{{ st.recruiting|yesno:'true,false' }}">Rekrutacja: {{ st.recruiting|yesno:"otwarta,zamknięta" }}</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="pre_open"><button class="btn {% if not st.pre_open %}alt{% endif %} sm" type="submit" aria-pressed="{{ st.pre_open|yesno:'true,false' }}">Test wstępny: {{ st.pre_open|yesno:"otwarty,zamknięty" }}</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="post_open"><button class="btn {% if not st.post_open %}alt{% endif %} sm" type="submit" aria-pressed="{{ st.post_open|yesno:'true,false' }}">Test końcowy: {{ st.post_open|yesno:"otwarty,zamknięty" }}</button></form>
+    </div>
+    <p class="mut">Typowo: rekrutacja i test wstępny w 1. tygodniu → 4 tygodnie nauki → zamykasz test wstępny, otwierasz końcowy.</p>
+  </div>
+  {% endif %}
+
+  <div class="card"><h3 class="ct" data-ic="res">Przepływ uczestników <small>jak w schemacie CONSORT</small></h3>
+    <div class="tbl-scroll"><table class="crit stat-tbl"><thead><tr><th scope="col">Grupa</th><th scope="col">Zgoda i przydział</th><th scope="col">Test wstępny</th><th scope="col">Oba testy (analiza)</th><th scope="col">Ankieta SUS</th></tr></thead><tbody>
+      {% for g in r.groups %}{% with f=r.flow|get:g %}<tr><th scope="row">{% if g == "I" %}Interwencja{% else %}Kontrola{% endif %}</th><td class="mono">{{ f.n }}</td><td class="mono">{{ f.pre }}</td><td class="mono">{{ f.post }}</td><td class="mono">{% if g == "I" %}{{ f.sus }}{% else %}–{% endif %}</td></tr>{% endwith %}{% endfor %}
+    </tbody></table></div>
+    {% if r.rows %}<figure class="consort-fig">{{ consort|safe }}</figure>{% endif %}
+    {% if r.baseline %}<p class="mut">Równoważność grup na starcie (wynik łączny testu wstępnego): różnica {{ r.baseline.diff|n1 }} pp, p = {{ r.baseline.p|pv }}.</p>{% endif %}
+    {% if r.done|length < r.n_ss and r.groups|length > 1 %}<p class="mut">Badanie pilotażowe: wystarczy ok. <b>15 osób w każdej grupie</b> z kompletem testów (rekrutuj ok. 18, bo część odpada). Taka próba ocenia wykonalność i daje wstępne oszacowanie efektu z 95% CI – czytaj różnicę i przedział, nie samo p. Do rozstrzygnięcia o średnim efekcie (d = 0,5; moc 80%) potrzeba ok. {{ r.n_ss }} osób w grupie.</p>{% endif %}
+  </div>
+
+  {% if r.done %}
+    {% include "rytmy/_badanie_wyniki.html" %}
+    <div class="grid2">
+      <div class="card"><h3 class="ct" data-ic="quiz">Aktywność w grupie interwencyjnej</h3>
+        <div class="stat-tiles"><div><span class="label">Mediana ćwiczeń na osobę</span><b class="mono big">{{ r.act.median|n1:0 }}</b><span class="mut">IQR {{ r.act.q1|n1:0 }}–{{ r.act.q3|n1:0 }}</span></div>
+          {% if r.corr %}<div><span class="label">Korelacja ćwiczeń z przyrostem</span><b class="mono big">ρ = {{ r.corr.rho|n1:2 }}</b><span class="mut">Spearman, p = {{ r.corr.p|pv }}, n = {{ r.corr.n }}</span></div>{% endif %}</div>
+        {% if r.kinds %}<table class="crit"><tbody>{% for k, v in r.kinds %}<tr><th scope="row">{{ k }}</th><td class="mono">{{ v }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+      </div>
+      <div class="card"><h3 class="ct" data-ic="res">Użyteczność (SUS)</h3>
+        {% if r.sus.n %}<div class="stat-tiles"><div><span class="label">Średni wynik SUS (0–100)</span><b class="mono big">{{ r.sus.mean|n1 }}</b><span class="mut">SD {{ r.sus.sd|n1 }}, n = {{ r.sus.n }} · {{ r.sus_label }}</span></div></div>
+        <p class="mut">68 punktów to średnia z tysięcy badań użyteczności; powyżej 80 – bardzo dobrze.</p>{% else %}<p class="empty">Brak ankiet.</p>{% endif %}
+      </div>
+    </div>
+  {% else %}<p class="empty">Statystyki pojawią się, gdy pierwsi uczestnicy wypełnią oba testy.</p>{% endif %}
+
+  {% if r.rows %}{% include "rytmy/_badanie_pozycje.html" %}{% endif %}
+
+  {% if r.rows %}
+  <details class="card"><summary><b>Uczestnicy ({{ r.rows|length }})</b> <span class="mut">– tylko numery, bez nazw kont</span></summary>
+    <div class="tbl-scroll"><table class="crit stat-tbl"><thead><tr><th scope="col">Nr</th><th scope="col">Grupa</th><th scope="col">Przed %</th><th scope="col">Po %</th><th scope="col">Przyrost</th><th scope="col">Ćwiczenia</th><th scope="col">SUS</th></tr></thead><tbody>
+      {% for x in r.rows %}<tr><th scope="row" class="mono">{{ x.pid }}</th><td>{{ x.group }}</td><td class="mono">{{ x.pre_tot|n1 }}</td><td class="mono">{{ x.post_tot|n1 }}</td><td class="mono">{{ x.gain_tot|n1 }}</td><td class="mono">{{ x.act }}</td><td class="mono">{{ x.sus|n1 }}</td></tr>{% endfor %}
+    </tbody></table></div></details>
+  {% endif %}
+
+  <details class="card danger"><summary>Usuń badanie</summary>
+    <form method="post" class="hw-form">{% csrf_token %}<input type="hidden" name="action" value="delete">
+      <label class="fld" for="dconf">Wpisz kod <b class="mono">{{ st.code }}</b>, żeby potwierdzić. Usunie to wszystkie dane uczestników.<input class="inp mono" id="dconf" name="confirm" autocomplete="off"></label>
+      <div class="actions"><button class="btn alt" type="submit">Usuń na zawsze</button></div></form></details>
+</section>
+{% endblock %}

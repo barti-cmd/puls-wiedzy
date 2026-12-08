@@ -1,0 +1,44 @@
+{% extends "rytmy/base.html" %}{% load static %}
+{% block title %}Tryb instruktora · Puls Wiedzy{% endblock %}
+{% block content %}
+<section class="page-dj instr">
+  <div class="sum-head"><div><span class="label">Tryb instruktora</span><h2>Sala <span class="mono code-big">{{ room.code }}</span></h2>
+    <p class="mut">Kursant otwiera na swoim urządzeniu: <a href="{{ screen_url }}" target="_blank" rel="noopener" class="mono">{{ screen_url }}</a></p></div>
+    <div class="actions"><a class="btn alt" href="{% url 'rytmy:room_csv' room.code %}" data-i-csv>Eksport do Excela (CSV)</a><a class="btn alt" href="?nowa=1">Nowa sala</a></div></div>
+  <div class="card"><h3 class="ct" data-ic="wyniki">Kursanci i ranking <small>na żywo</small></h3><div class="tw-scroll"><table class="crit people"><thead><tr><th>#</th><th>Kursant</th><th>Punkty</th><th>Dobre</th><th>Uwagi</th><th>Błędy</th><th>Ostatni scenariusz</th></tr></thead><tbody data-i-people><tr><td colspan="7" class="mut">Nikt jeszcze nie dołączył.</td></tr></tbody></table></div>
+    <p class="note">Punkty = średni wynik scenariuszy + 2 za dobrą decyzję − 5 za błąd − 1 za uwagę.</p></div>
+  <div class="card"><h3 class="ct" data-ic="scn">Gotowe zestawy zajęć</h3>
+    <div class="cause-row"><label for="iPreset" class="label">Zestaw</label><select id="iPreset" data-i-preset></select></div>
+    <ol class="preset-steps" data-i-steps></ol></div>
+  <div class="card"><h3 class="ct" data-ic="sim">Stan na ekranie kursanta</h3>
+    <div class="i-grid">
+      <label>Rytm<select data-i-rhythm></select></label>
+      <label>Stan pacjenta<select data-i-state><option value="stable">stabilny</option><option value="unstable">niestabilny</option><option value="arrest">zatrzymanie krążenia</option></select></label>
+      <label class="wide">Wywiad / opis<input data-i-ctx maxlength="200" placeholder="np. 64 l., ból w klatce od 40 min"></label>
+    </div>
+    <div class="arts"><span class="label">Artefakty:</span>
+      <label><input type="checkbox" data-i-art="leadoff"> Odłączona elektroda</label>
+      <label><input type="checkbox" data-i-art="tremor"> Drżenie mięśni</label>
+      <label><input type="checkbox" data-i-art="mains"> Zakłócenia 50 Hz</label>
+    </div>
+    <details class="i-pt"><summary>Parametry pacjenta (puste = automatycznie)</summary>
+      <div class="i-grid">
+        <label>Stan nagły<select data-i-pt="cond"><option value="">brak</option><option value="anaph">anafilaksja</option><option value="hypo">hipoglikemia</option><option value="opioid">zatrucie opioidami</option><option value="asthma">zaostrzenie astmy</option><option value="edema">obrzęk płuc</option><option value="seizure">drgawki</option><option value="bleed">krwotok z kończyny</option></select></label>
+        <label>SpO₂ %<input type="number" data-i-pt="spo2" min="50" max="100"></label>
+        <label>BP skurczowe<input type="number" data-i-pt="sbp" min="0" max="260"></label>
+        <label>BP rozkurczowe<input type="number" data-i-pt="dia" min="0" max="160"></label>
+        <label>Oddechy /min<input type="number" data-i-pt="rr" min="0" max="60"></label>
+        <label>Glikemia mg/dl<input type="number" data-i-pt="glu" min="10" max="800"></label>
+        <label>Temperatura °C<input type="number" step="0.1" data-i-pt="temp" min="30" max="43"></label>
+        <label>Masa kg<input type="number" data-i-pt="kg" min="3" max="200"></label>
+        <label>Wiek (lata)<input type="number" data-i-pt="age" min="0" max="110"></label>
+        <label>Płuca<select data-i-pt="lung"><option value="">automatycznie</option><option value="normal">prawidłowo</option><option value="crackles">trzeszczenia</option><option value="wheeze">świsty</option><option value="absent_r">brak szmeru po prawej</option><option value="absent_l">brak szmeru po lewej</option></select></label>
+        <label>Serce<select data-i-pt="heart"><option value="">automatycznie</option><option value="normal">prawidłowo</option><option value="murmur">szmer skurczowy</option></select></label>
+      </div>
+    </details>
+    <div class="actions"><button type="button" class="btn" data-i-send>Wyślij na ekran</button><span class="mut" data-i-status></span></div>
+  </div>
+  <div class="card"><h3 class="ct" data-ic="log">Co robi kursant <small>odświeżane co 2 s</small></h3><ol class="log" data-i-log></ol></div>
+</section>
+{% endblock %}
+{% block scripts %}{{ cfg|json_script:"room-cfg" }}<script src="{% static 'rytmy/instruktor.js' %}"></script>{% endblock %}

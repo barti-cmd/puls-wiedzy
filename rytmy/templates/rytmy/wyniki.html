@@ -1,0 +1,20 @@
+{% extends "rytmy/base.html" %}
+{% block title %}Moje wyniki · Puls Wiedzy{% endblock %}
+{% block content %}
+<section class="page-dj">
+  <div class="sum-head"><div><span class="label">Moje wyniki</span><h2>{% if user.is_authenticated %}{{ user.username }}{% else %}Ta przeglądarka{% endif %}</h2>
+    {% if not user.is_authenticated %}<p class="mut"><a href="{% url 'rytmy:signup' %}">Załóż konto</a> albo <a href="{% url 'rytmy:login' %}">zaloguj się</a>, żeby mieć wyniki na każdym urządzeniu. Dotychczasowe odpowiedzi przejdą na konto.</p>{% endif %}</div>
+    <div class="score-ring" style="--p:{{ pct }}"><b>{{ pct }}%</b><small>{{ score.ok }}/{{ score.total }}</small></div></div>
+  <div class="card"><h3 class="ct" data-ic="res">Ostatnie 14 dni</h3>
+    <div class="days" role="img" aria-label="Liczba pasków dziennie przez ostatnie 14 dni">{% for d in days %}<div class="day" title="{{ d.d|date:'j E' }}: {{ d.n }} pasków, {{ d.ok }} czysto"><i style="height:{{ d.h }}%"></i><small>{{ d.d|date:'j' }}</small></div>{% endfor %}</div>
+  </div>
+  <div class="card"><h3 class="ct" data-ic="quiz">Skuteczność w rytmach <small>trafione za pierwszym razem, bez podpowiedzi</small></h3>
+    {% if per %}<table class="crit stats"><tbody>{% for r in per %}<tr><th scope="row"><a href="{% url 'rytmy:rytm' r.slug %}">{{ r.name }}</a></th><td><span class="bar"><i style="width:{{ r.pct }}%"></i></span> <span class="mono">{{ r.ok }}/{{ r.seen }}</span></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">Jeszcze nic tu nie ma. <a href="{% url 'rytmy:quiz' %}">Rozwiąż kilka pasków w quizie.</a></p>{% endif %}
+  </div>
+  <div class="card"><h3 class="ct" data-ic="res">Egzaminy <small><a href="{% url 'rytmy:wyniki_csv' %}">pobierz wszystkie wyniki do Excela (CSV)</a></small></h3>
+    {% if exams %}<table class="crit"><tbody>{% for e in exams %}<tr><th scope="row">{{ e.created|date:"j E Y, H:i" }}</th><td><b>{{ e.score }}/{{ e.total }}</b> ({{ e.percent }}%) · {% if e.level == "all" %}wszystkie{% else %}podstawowe{% endif %} · {{ e.seconds }} s</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">Brak egzaminów. W quizie kliknij „Egzamin: 20 pasków”.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

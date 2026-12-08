@@ -1,0 +1,6 @@
+{% extends "rytmy/base.html" %}
+{% block content %}<section class="page-dj"><div class="card narrow">
+  <h2>Logowanie</h2>
+  <form method="post" class="form-dj">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="btn" type="submit">Zaloguj</button></form>
+  <p class="mut">Nie masz konta? <a href="{% url 'rytmy:signup' %}">Załóż je</a>.</p>
+</div></section>{% endblock %}

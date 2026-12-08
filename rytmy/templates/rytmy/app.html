@@ -1,0 +1,16 @@
+{% extends "rytmy/base.html" %}{% load static %}
+{% block content %}{% include "rytmy/_spa.html" %}{% endblock %}
+{% block scripts %}
+{{ cfg|json_script:"app-cfg" }}
+<template id="weak-src">{% include "rytmy/_weak.html" %}</template>
+<template id="names-src">{% for r in names %}<li>{{ r.name }}</li>{% endfor %}</template>
+<script>
+  /* wyniki z bazy dla bieżącej osoby */
+  (() => {
+    const g = id => document.getElementById(id), s = JSON.parse(g("app-cfg").textContent).score;
+    g("weakBox").innerHTML = g("weak-src").innerHTML; g("names").innerHTML = g("names-src").innerHTML;
+    g("sOk").textContent = s.ok + "/" + s.total; g("sStreak").textContent = s.streak;
+  })();
+</script>
+{% for f in js %}<script src="{% static 'rytmy/'|add:f %}"></script>
+{% endfor %}{% endblock %}
