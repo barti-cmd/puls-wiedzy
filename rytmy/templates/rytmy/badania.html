@@ -6,12 +6,14 @@
     <p class="mut">Test przed i po nauce, losowy przydział do grup, ankieta SUS, statystyki i eksport danych do SPSS/R/Excela.</p></div></div>
   {% if err %}<p class="fb bad">{{ err }}</p>{% endif %}
   <div class="grid2">
+    {% if not user.is_superuser %}
     <div class="card"><h3 class="ct" data-ic="res">Dołącz jako uczestnik</h3>
       <form method="post" class="hw-form">{% csrf_token %}<input type="hidden" name="action" value="join">
         <label class="fld" for="scode">Kod badania od prowadzącego<input class="inp mono" id="scode" name="code" maxlength="8" required autocomplete="off"></label>
         <div class="actions"><button class="btn" type="submit">Dalej</button></div></form>
       {% if mine %}<span class="label">Twoje badania</span><ul class="plain">{% for s in mine %}<li><a href="{% url 'rytmy:badanie' s.study.code %}">{{ s.study.name }}</a> <span class="mut mono">{{ s.pid }}</span></li>{% endfor %}</ul>{% endif %}
     </div>
+    {% else %}
     <div class="card"><h3 class="ct" data-ic="algo">Prowadzę badanie</h3>
       <form method="post" class="hw-form">{% csrf_token %}<input type="hidden" name="action" value="create">
         <label class="fld" for="sname">Nazwa<input class="inp" id="sname" name="name" maxlength="160" required placeholder="np. Ratownictwo, II rok, sem. letni"></label>
@@ -22,6 +24,7 @@
         <button class="btn alt" type="submit">Utwórz przykład z danymi symulowanymi</button></form>
       {% if own %}<span class="label">Moje badania</span><ul class="plain">{% for s in own %}<li><a href="{% url 'rytmy:badanie' s.code %}">{{ s.name }}</a> <span class="mut mono">{{ s.code }}</span>{% if s.demo %} <span class="tag-demo">symulowane</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
     </div>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

@@ -108,10 +108,70 @@ class AccountTests(TestCase):
         self.assertEqual(self.client.post(reverse("rytmy:logout")).status_code, 302)
 
 
+class AdminOnlyTests(TestCase):
+    """Tryb instruktora i prowadzenie badań: tylko administrator (superużytkownik)."""
+
+    def setUp(self):
+        from .models import Study
+        self.admin = User.objects.create_superuser("admin", password="x")
+        # is_staff nie wystarcza
+        self.user = User.objects.create_user("zwykly", password="x", is_staff=True)
+        self.own = Study.objects.create(name="Stare", code="STARE2", owner=self.user)
+        self.room = Room.objects.create(code="SALA2", owner_key="k", state={"slug": "nsr", "state": "stable"})
+        self.pages = [reverse("rytmy:instruktor"), reverse("rytmy:room_csv", args=["SALA2"]),
+                      reverse("rytmy:badanie_csv", args=["STARE2"]), reverse("rytmy:badanie_raport", args=["STARE2"])]
+
+    def test_menu(self):
+        for user, visible in [(None, False), (self.user, False), (self.admin, True)]:
+            c = Client()
+            if user:
+                c.force_login(user)
+            html = c.get(reverse("rytmy:wyniki")).content.decode()
+            for text in ("Tryb instruktora", reverse("rytmy:instruktor")):
+                self.assertEqual(text in html, visible, (user, text))
+            self.assertIn("Badania naukowe", html)  # ta sekcja jest dla wszystkich
+
+    def test_research_cards(self):
+        for user, join, lead in [(self.user, True, False), (self.admin, False, True)]:
+            self.client.force_login(user)
+            html = self.client.get(reverse("rytmy:badania")).content.decode()
+            self.assertEqual(("Dołącz jako uczestnik" in html, "Prowadzę badanie" in html), (join, lead), user)
+            self.assertNotIn("Stare", html)  # dawne badanie zwykłego konta nie jest na żadnej liście
+
+    def test_anonymous_goes_to_login(self):
+        for url in self.pages + [reverse("rytmy:badania")]:
+            self.assertRedirects(self.client.get(url), reverse("rytmy:login") + "?next=" + url)
+
+    def test_regular_user_gets_403(self):
+        from .models import Study
+        self.client.force_login(self.user)
+        for url in self.pages + [reverse("rytmy:badanie", args=["STARE2"])]:  # także własne, dawniej założone badanie
+            self.assertContains(self.client.get(url), "tylko dla administratora", status_code=403)
+        for action in ("create", "demo"):
+            self.assertEqual(self.client.post(reverse("rytmy:badania"), {"action": action, "name": "X"}).status_code, 403)
+        self.client.post(reverse("rytmy:badanie", args=["STARE2"]), {"action": "delete", "confirm": "STARE2"})
+        self.assertEqual(Study.objects.count(), 1)
+        self.assertEqual(Room.objects.count(), 1)
+
+    def test_old_room_owner_without_admin(self):
+        for user in (None, self.user):  # klucz sali w sesji nie daje już uprawnień prowadzącego
+            c = Client()
+            if user:
+                c.force_login(user)
+            s = c.session
+            s["sk"], s["room"] = "k", "SALA2"
+            s.save()
+            self.assertEqual(post(c, "rytmy:api_room_set", {"slug": "vf", "state": "arrest"}, ["SALA2"]).status_code, 403)
+            self.assertEqual(c.get(reverse("rytmy:api_room_events", args=["SALA2"])).status_code, 403)
+        self.room.refresh_from_db()
+        self.assertEqual(self.room.version, 0)
+
+
 class RoomTests(TestCase):
     def test_room(self):
+        self.client.force_login(User.objects.create_superuser("prowadzacy", password="x"))
         r = self.client.get(reverse("rytmy:instruktor"))
-        self.assertEqual(r.status_code, 302)
+        self.assertRedirects(r, reverse("rytmy:instruktor"))
         room = Room.objects.get()
         self.assertContains(self.client.get(reverse("rytmy:instruktor")), room.code)
         ok = post(self.client, "rytmy:api_room_set", {"slug": "vt", "state": "unstable", "ctx": "ból", "art": {"tremor": 1, "zly": 1},
@@ -144,7 +204,7 @@ class RoomTests(TestCase):
         c = self.client.get(reverse("rytmy:room_csv", args=[room.code]))
         self.assertEqual(c.status_code, 200)
         self.assertIn("Ania", c.content.decode("utf-8"))
-        self.assertEqual(student.get(reverse("rytmy:room_csv", args=[room.code])).status_code, 403)
+        self.assertEqual(student.get(reverse("rytmy:room_csv", args=[room.code])).status_code, 302)  # do logowania
 
 
 class CourseTests(TestCase):
@@ -152,11 +212,16 @@ class CourseTests(TestCase):
         from datetime import timedelta
         from django.utils import timezone
         from .models import Course, Homework
-        teacher, ania = User.objects.create_user("instruktor", password="x"), User.objects.create_user("ania", password="x")
+        teacher, ania = User.objects.create_superuser("instruktor", password="x"), User.objects.create_user("ania", password="x")
         t, s = Client(), Client()
         self.assertEqual(t.get(reverse("rytmy:kursy")).status_code, 302)  # wymaga logowania
         t.force_login(teacher)
         s.force_login(ania)
+        # dołącza zwykłe konto, zakłada administrator
+        for client, join, create in [(s, True, False), (t, False, True)]:
+            html = client.get(reverse("rytmy:kursy")).content.decode()
+            self.assertEqual(("Dołącz do kursu" in html, "Załóż kurs" in html), (join, create))
+        self.assertEqual(s.post(reverse("rytmy:kursy"), {"action": "create", "name": "Hak"}).status_code, 403)
         r = t.post(reverse("rytmy:kursy"), {"action": "create", "name": "Rok 2"})
         c = Course.objects.get()
         self.assertRedirects(r, reverse("rytmy:kurs", args=[c.code]))
@@ -204,7 +269,7 @@ class ChallengeTests(TestCase):
 class ResearchTests(TestCase):
     def setUp(self):
         from django.contrib.auth.models import User
-        self.boss = User.objects.create_user("kierownik", password="x-Haslo-123")
+        self.boss = User.objects.create_superuser("kierownik", password="x-Haslo-123")
         self.stud = User.objects.create_user("student", password="x-Haslo-123")
 
     def _study(self):
@@ -218,9 +283,15 @@ class ResearchTests(TestCase):
         from .research_items import ALS_A, ALS_B, ECG_A
         st = self._study()
         self.client.force_login(self.stud)
+        # zwykłe konto dołącza kodem w sekcji Badania naukowe
+        self.assertContains(self.client.post(reverse("rytmy:badania"), {"action": "join", "code": "ZZZZZZ"}), "Nie ma badania o takim kodzie")
+        r = self.client.post(reverse("rytmy:badania"), {"action": "join", "code": st.code.lower()}, follow=True)
+        self.assertRedirects(r, reverse("rytmy:badanie", args=[st.code]))
+        self.assertContains(r, "Wyrażam zgodę i dołączam")
         self.client.post(reverse("rytmy:badanie", args=[st.code]), {"action": "consent", "agree": "1", "year": "2", "prior": "0"})
         sub = Subject.objects.get(study=st, user=self.stud)
         self.assertEqual(sub.pid, "P001")
+        self.assertContains(self.client.get(reverse("rytmy:badania")), "Pilot")  # lista „Twoje badania”
         form = sub.forms[0]
         ecg, als = (ECG_A, ALS_A) if form == "A" else (__import__("rytmy.research_items", fromlist=["x"]).ECG_B, ALS_B)
         names = {r.slug: r.name for r in Rhythm.objects.all()}

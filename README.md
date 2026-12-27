@@ -19,7 +19,7 @@ Nauka rozpoznawania rytmów na monitorze-defibrylatorze „DS-12”:
 python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate          # tworzy bazę i wczytuje 26 rytmów
-python manage.py createsuperuser  # opcjonalnie, panel /admin/
+python manage.py createsuperuser  # administrator: /admin/, tryb instruktora, prowadzenie badań, zakładanie kursów
 python manage.py runserver
 ```
 
@@ -31,7 +31,7 @@ Otwórz http://127.0.0.1:8000/
 |---|---|
 | `/` | Aplikacja: Quiz, Symulator, Trening, Atlas, Algorytmy, Leki, Fiszki (przełączanie zakładkami) |
 | `/wyniki/` | Skuteczność w rytmach, aktywność z 14 dni, egzaminy; `/wyniki/csv/` – eksport do Excela |
-| `/instruktor/` | Prowadzący: gotowe zestawy zajęć, rytm, stan i parametry pacjenta, ranking kursantów na żywo, eksport sali do CSV |
+| `/instruktor/` | Tylko administrator. Prowadzący: gotowe zestawy zajęć, rytm, stan i parametry pacjenta, ranking kursantów na żywo, eksport sali do CSV |
 | `/ekran/` | Kursant wpisuje kod sali i imię (widoczne w rankingu) |
 | `/konto/nowe/`, `/konto/logowanie/` | Konto: wyniki na każdym urządzeniu (wcześniejsze odpowiedzi przechodzą na konto) |
 | `/admin/` | Rytmy, odpowiedzi, egzaminy, sale |
@@ -75,7 +75,8 @@ Zmienne: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_
 
 ## Badania naukowe
 
-Menu konta → **Badania naukowe**. Kierownik badania tworzy badanie (dwie grupy z losowaniem blokowym albo jedna grupa),
+Menu konta → **Badania naukowe**. Administrator widzi tam „Prowadzę badanie”, zwykłe konto „Dołącz jako uczestnik”.
+Kierownik badania (administrator) tworzy badanie (dwie grupy z losowaniem blokowym albo jedna grupa),
 uczestnicy dołączają kodem, wyrażają zgodę i wypełniają test wstępny (12 zapisów EKG + 10 pytań ALS), potem końcowy
 (wersje A/B w kolejności zrównoważonej) i ankietę SUS. Platforma zapisuje aktywność uczestnika między testami.
 Panel liczy: test t dla prób zależnych, Wilcoxona, ANCOVA (główna analiza), Welcha, Manna–Whitneya, Spearmana, SUS;

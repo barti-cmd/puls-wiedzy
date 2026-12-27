@@ -7,6 +7,7 @@ import string
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +17,7 @@ from django.utils.html import escape
 from django.views.decorators.http import require_POST
 
 from . import stats as S
+from .access import admin_required
 from .matching import judge, normalize
 from .models import Activity, Assessment, Rhythm, Study, Subject, SusResponse
 from .research_items import CONSENT, FORMS, SUS
@@ -311,9 +313,12 @@ def chart_gains(o):
 
 @login_required
 def studies(request):
+    """Zwykłe konto dołącza kodem jako uczestnik; badania zakłada i prowadzi tylko administrator."""
     err = ""
     if request.method == "POST":
         a = request.POST.get("action")
+        if a in ("create", "demo") and not request.user.is_superuser:
+            raise PermissionDenied
         if a == "create" and request.POST.get("name", "").strip():
             design = request.POST.get("design") if request.POST.get("design") in Study.Design.values else Study.Design.RCT
             st = Study.objects.create(name=request.POST["name"].strip()[:160], code=_code(), owner=request.user, design=design, consent=CONSENT)
@@ -333,8 +338,11 @@ def studies(request):
 
 @login_required
 def study(request, code):
+    """Kierownik (administrator) widzi panel; każdy inny zalogowany – tylko stronę uczestnika."""
     st = get_object_or_404(Study, code=code.upper())
     if st.owner_id == request.user.id:
+        if not request.user.is_superuser:
+            raise PermissionDenied
         return _dashboard(request, st)
     if st.demo:
         raise Http404
@@ -430,7 +438,7 @@ def results_text(st, r):
     return out
 
 
-@login_required
+@admin_required
 def report(request, code):
     st = get_object_or_404(Study, code=code.upper(), owner=request.user)
     res = analyze(st)
@@ -507,7 +515,7 @@ def api_activity(request):
     return JsonResponse({"logged": True})
 
 
-@login_required
+@admin_required
 def export_csv(request, code):
     from .views import _csv
     st = get_object_or_404(Study, code=code.upper(), owner=request.user)

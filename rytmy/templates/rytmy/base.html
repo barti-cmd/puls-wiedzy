@@ -24,11 +24,11 @@
     {% url 'rytmy:quiz' as home %}
     <nav class="tabs" aria-label="Widok"><a href="{{ home }}#quiz" data-v="quiz" data-ic="quiz">Quiz</a><a href="{{ home }}#symulator" data-v="symulator" data-ic="sim">Symulator</a><a href="{{ home }}#trening" data-v="trening" data-ic="ruler">Trening</a><a href="{{ home }}#atlas" data-v="atlas" data-ic="atlas">Atlas</a><a href="{{ home }}#algorytmy" data-v="algorytmy" data-ic="algo">Algorytmy</a><a href="{{ home }}#leki" data-v="leki" data-ic="leki">Leki</a><a href="{{ home }}#fiszki" data-v="fiszki" data-ic="flash">Fiszki</a></nav>
     <details class="u-menu">
-      <summary aria-label="Konto i wyniki" title="Konto, wyniki, tryb instruktora"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <summary aria-label="Konto i wyniki" title="{% if user.is_superuser %}Konto, wyniki, tryb instruktora{% else %}Konto i wyniki{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
       <div class="u-pop">
         {% if user.is_authenticated %}<span class="label">Zalogowano: {{ user.username }}</span>{% else %}<span class="label">Wyniki zapisują się w tej przeglądarce</span>{% endif %}
         <a href="{% url 'rytmy:wyniki' %}"{% if nav == 'wyniki' %} aria-current="page"{% endif %}>Moje wyniki</a>
-        <a href="{% url 'rytmy:instruktor' %}"{% if nav == 'instr' %} aria-current="page"{% endif %}>Tryb instruktora</a>
+        {% if user.is_superuser %}<a href="{% url 'rytmy:instruktor' %}"{% if nav == 'instr' %} aria-current="page"{% endif %}>Tryb instruktora</a>{% endif %}
         <a href="{% url 'rytmy:kursy' %}"{% if nav == 'kursy' %} aria-current="page"{% endif %}>Kursy i prace domowe</a>
         <a href="{% url 'rytmy:badania' %}"{% if nav == 'badania' %} aria-current="page"{% endif %}>Badania naukowe</a>
         <a href="{% url 'rytmy:dolacz' %}">Ekran kursanta (kod sali)</a>

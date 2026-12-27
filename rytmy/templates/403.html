@@ -1,0 +1,7 @@
+{% extends "rytmy/base.html" %}
+{% block title %}Brak dostępu · Puls Wiedzy{% endblock %}
+{% block content %}<section class="page-dj"><div class="card narrow">
+  <h2>Brak dostępu</h2>
+  <p class="mut">Ta strona jest dostępna tylko dla administratora.</p>
+  <p><a class="btn" href="{% url 'rytmy:quiz' %}">Wróć do aplikacji</a></p>
+</div></section>{% endblock %}

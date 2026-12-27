@@ -27,7 +27,7 @@ docker stop puls-wiedzy       # zatrzymaj
 docker logs -f puls-wiedzy    # logi (Ctrl+C kończy podgląd)
 ```
 
-Konto administratora do panelu http://localhost:8000/admin/ (opcjonalnie):
+Konto administratora (panel http://localhost:8000/admin/, **Tryb instruktora**, prowadzenie badań i zakładanie kursów – zwykłe konta tego nie widzą):
 
 ```bash
 docker exec -it puls-wiedzy python manage.py createsuperuser

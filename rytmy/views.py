@@ -11,6 +11,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.signals import user_logged_in
 from django.contrib.staticfiles import finders
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.dispatch import receiver
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
@@ -21,6 +22,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from .access import admin_required
 from .matching import judge, normalize
 from .research import active_subject
 from .models import Attempt, ChallengeResult, Course, ExamResult, Homework, Membership, Participant, Rhythm, Room
@@ -342,6 +344,7 @@ def _new_code():
             return code
 
 
+@admin_required
 def instructor(request):
     key = _key(request)
     room = Room.objects.filter(code=request.session.get("room"), owner_key=key).first()
@@ -401,7 +404,7 @@ def api_room_state(request, code):
 @require_POST
 def api_room_set(request, code):
     room = get_object_or_404(Room, code=code.upper())
-    if room.owner_key != _key(request):
+    if not request.user.is_superuser or room.owner_key != _key(request):
         return JsonResponse({"error": "Tylko prowadzący może zmieniać stan."}, status=403)
     b = _body(request)
     slugs = set(Rhythm.objects.values_list("slug", flat=True))
@@ -459,7 +462,7 @@ def _people(room):
 @require_GET
 def api_room_events(request, code):
     room = get_object_or_404(Room, code=code.upper())
-    if room.owner_key != _key(request):
+    if not request.user.is_superuser or room.owner_key != _key(request):
         return JsonResponse({"error": "Tylko dla prowadzącego."}, status=403)
     return JsonResponse({"events": room.events[-80:], "people": _people(room)})
 
@@ -471,6 +474,7 @@ def _csv(filename):
     return resp, csv.writer(resp, delimiter=";")
 
 
+@admin_required
 def room_csv(request, code):
     """Eksport sali do Excela: ranking kursantów i wszystkie zdarzenia."""
     room = get_object_or_404(Room, code=code.upper())
@@ -568,8 +572,11 @@ def _course_code():
 
 @login_required
 def courses(request):
+    """Zwykłe konto dołącza kodem; kurs zakłada tylko administrator."""
     err = ""
     if request.method == "POST":
+        if request.POST.get("action") == "create" and not request.user.is_superuser:
+            raise PermissionDenied
         if request.POST.get("action") == "create" and request.POST.get("name", "").strip():
             c = Course.objects.create(name=request.POST["name"].strip()[:120], code=_course_code(), owner=request.user)
             return redirect("rytmy:kurs", code=c.code)
