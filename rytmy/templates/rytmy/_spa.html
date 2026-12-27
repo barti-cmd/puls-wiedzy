@@ -203,15 +203,15 @@
 
 
     </div>
-    <div class="card"><h3 class="ct" data-ic="cv">Kardiowersja krok po kroku</h3><ol class="cv-list" data-cv></ol><p class="note">Kardiowersja = wyładowanie zsynchronizowane z załamkiem R u pacjenta z tętnem. Defibrylator czeka z wyładowaniem na najbliższy zespół QRS (znaczniki nad zapisem).</p></div>
-    <div class="card"><h3 class="ct" data-ic="pt">Pacjent <small>osłuchaj, zmierz, załóż sprzęt</small></h3><div data-s-patient></div></div>
-    <div class="card hts"><h3 class="ct" data-ic="mgmt">Odwracalne przyczyny – 4H i 4T <small>szukaj, zgłoś, usuń</small></h3>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="cv">Kardiowersja krok po kroku</h3></summary><div class="fold-b"><ol class="cv-list" data-cv></ol><p class="note">Kardiowersja = wyładowanie zsynchronizowane z załamkiem R u pacjenta z tętnem. Defibrylator czeka z wyładowaniem na najbliższy zespół QRS (znaczniki nad zapisem).</p></div></details>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="pt">Pacjent <small>osłuchaj, zmierz, załóż sprzęt</small></h3></summary><div class="fold-b"><div data-s-patient></div></div></details>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="mgmt">Odwracalne przyczyny – 4H i 4T <small>szukaj, zgłoś, usuń</small></h3></summary><div class="fold-b hts">
       <div class="hts-grid"><div><span class="label">4H</span><p>Hipoksja · Hipowolemia · Hipo-/hiperkaliemia i metaboliczne · Hipotermia</p></div><div><span class="label">4T</span><p>Zakrzepica (wieńcowa, płucna) · Tamponada · Toksyny · Odma prężna</p></div></div>
       <div class="procs"><button type="button" class="btn alt" data-s-proc="usg">USG przyłóżkowe</button><button type="button" class="btn alt" data-s-proc="needle">Odbarczenie odmy</button><button type="button" class="btn alt" data-s-proc="pericard">Nakłucie osierdzia</button><button type="button" class="btn alt" data-s-proc="warm">Ogrzewanie czynne</button><button type="button" class="btn alt" data-s-proc="lysis">Tromboliza</button></div>
       <div class="cause-row"><label for="sCause" class="label">Twoja diagnoza</label><select id="sCause" data-s-cause></select><button type="button" class="btn" data-s-cause-go>Zgłoś przyczynę</button></div>
       <p class="note">Płyny (2 × 500 ml) i wodorowęglan sodu podajesz z paneli leków poniżej, wentylację – w zakładce „Drogi oddechowe” pacjenta.</p>
-    </div>
-    <div class="card acts2">
+    </div></details>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="act">RKO i elektrody <small>uciskanie, metronom, teletransmisja, artefakty</small></h3></summary><div class="fold-b acts2">
       <div class="acts-btns"><button type="button" class="btn cpr-btn" data-s-cpr aria-pressed="false">Rozpocznij uciskanie (RKO)</button><button type="button" class="btn alt pads-btn" data-s-pads aria-pressed="false">Naklej elektrody</button><button type="button" class="btn alt" data-s-tele>Teletransmisja 12 odprowadzeń</button></div>
       <div style="display:grid;gap:8px">
         <label class="chk"><input type="checkbox" data-s-metro checked> Metronom 110/min</label>
@@ -223,10 +223,10 @@
           <label><input type="checkbox" data-art="mains"> Zakłócenia 50 Hz</label>
         </div>
       </div>
-    </div>
-    <div class="card"><h3 class="ct" data-ic="syr">Leki w ampułkach <small>wybierz, nabierz, rozcieńcz i podaj</small></h3><div data-s-syringe></div></div>
-    <div class="card eq" data-s-equip></div>
-    <div class="card"><h3 class="ct" data-ic="oth">Inne leki i płyny <small>tabletki, nebulizacje, aerozol, wlewy</small></h3><div class="drugs" data-s-other></div></div>
+    </div></details>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="syr">Leki w ampułkach <small>wybierz, nabierz, rozcieńcz i podaj</small></h3></summary><div class="fold-b"><div data-s-syringe></div></div></details>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="oth">Sprzęt <small>respirator, ssak, pompa, dostęp i.o., uciskanie mechaniczne, unieruchomienie</small></h3></summary><div class="fold-b eq" data-s-equip></div></details>
+    <details class="card fold" open><summary><h3 class="ct" data-ic="oth">Inne leki i płyny <small>tabletki, nebulizacje, aerozol, wlewy</small></h3></summary><div class="fold-b"><div class="drugs" data-s-other></div></div></details>
     <div class="below">
       <div class="card"><div class="sum-head"><h3 class="ct" data-ic="log">Dziennik</h3><button type="button" class="btn-ghost" data-s-mcr>Karta MCR</button></div><ol class="log" data-s-log></ol></div>
       <div class="card" data-s-mgmt></div>

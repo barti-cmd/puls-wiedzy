@@ -10,8 +10,7 @@ const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option
 
 window.startEquip = (root, ctx) => {
   const $ = s => root.querySelector(s);
-  root.innerHTML = `<div class="sum-head"><h3 class="ct" data-ic="oth">Sprzęt <small>respirator, ssak, pompa, dostęp i.o., uciskanie mechaniczne, unieruchomienie</small></h3></div>
-  <div class="eq-tabs" role="tablist">${TABS.map(([k, l], i) => `<button type="button" role="tab" data-eq-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>
+  root.innerHTML = `<div class="eq-tabs" role="tablist">${TABS.map(([k, l], i) => `<button type="button" role="tab" data-eq-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>
 
   <div class="eq-pane" data-eq-pane="vent">
     <p class="mut" data-v-air></p>

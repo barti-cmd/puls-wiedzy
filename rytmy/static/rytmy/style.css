@@ -1172,3 +1172,20 @@ header .wrap > button, header .wrap > .u-menu { flex-shrink: 0; }
 .ch-board { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .ch-board li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 8px; padding: 6px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); }
 .ch-board li:first-child { border-color: var(--acc); }
+
+/* rozwijane sekcje symulatora */
+.card.fold { --fold-t: .35s cubic-bezier(.4, 0, .2, 1); display: block; padding: 0; }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; border-radius: 16px; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--mut); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform var(--fold-t); }
+.fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.fold > summary:hover::after { border-color: var(--acc); }
+/* płynna zmiana wysokości; treść chowa visibility, bo Safari nie animuje content-visibility przy zamykaniu.
+   Starsze przeglądarki bez ::details-content otwierają sekcję od razu. */
+.fold::details-content { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; content-visibility: visible; transition: grid-template-rows var(--fold-t); }
+.fold[open]::details-content { grid-template-rows: 1fr; }
+.fold-b { min-height: 0; overflow: hidden; padding: 6px 22px 22px; transition: padding var(--fold-t), opacity var(--fold-t), visibility var(--fold-t); }
+@media (max-width: 760px) { .fold > summary { padding: 14px 16px; } .fold-b { padding: 4px 16px 16px; } }
+.fold-b > .cv-list + .note { margin-top: 16px; }
+.fold:not([open]) > .fold-b { padding-top: 0; padding-bottom: 0; opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .fold > summary::after, .fold::details-content, .fold-b { transition: none; } }
