@@ -280,7 +280,7 @@ class Runner {
   start(id) {
     let sc = SC.find(s => s.id === id); if (!sc) return; if (sc.make) sc = { ...sc, ...sc.make() };
     this.sc = sc; this.done = false; this.t = 0; this.st = null; this.flags = {}; this.timers = [];
-    this.stId = undefined; this.evN = 0; this.curEv = null; this.nextEv = 40 + Math.floor(Math.random() * 40); this.m = { ev: { n: 0, ok: 0 }, causeSaid: null, causeFixed: false, abc: new Set(), cv: 0, goodShocks: 0, adr: false, bad: 0, warn: 0, arrestS: 0, cprS: 0, vfStart: null, firstShock: null, arrestStart: null, nonShockStart: null, firstAdr: null, errors: [] };
+    this.stId = undefined; this.evN = 0; this.curEv = null; this.nextEv = 40 + Math.floor(Math.random() * 40); this.m = { ev: { n: 0, ok: 0 }, causeSaid: null, causeFixed: false, abc: new Set(), cv: 0, goodShocks: 0, adr: false, bad: 0, warn: 0, arrestS: 0, cprS: 0, vfStart: null, firstShock: null, arrestStart: null, nonShockStart: null, firstAdr: null, errors: [], good: new Set() };
     this.api.log("info", "Scenariusz", `${sc.title}. ${sc.who}.`);
     this.go(sc.start);
   }
@@ -288,7 +288,7 @@ class Runner {
   /* reakcja na zdarzenie losowe: zwraca wybraną opcję */
   resolveEv(i) {
     const e = this.curEv; if (!e) return null; const o = e.opts[i]; if (!o || e.tried.includes(i)) return null; e.tried.push(i);
-    if (o.ok) { if (!e.late) this.m.ev.ok++; this.curEv = null; if (e.fx && this.api.fx) this.api.fx(e.fx, false); }
+    if (o.ok) { this.m.good.add("event:" + e.id); if (!e.late) this.m.ev.ok++; this.curEv = null; if (e.fx && this.api.fx) this.api.fx(e.fx, false); }
     else { this.m.bad++; this.m.errors.push(o.t); }
     return o;
   }
@@ -317,6 +317,8 @@ class Runner {
   ev(type, d = {}) {
     if (!this.active) return;
     if (type === "abcde") this.m.abc.add(d.k);
+    /* dobre działania (każde liczone raz): bez uwag, a zgłoszona przyczyna musi być trafna */
+    if ((!d.verdict || d.verdict === "ok") && (type !== "cause" || d.k === this.sc.cause)) this.m.good.add(`${type}:${d.k || d.id || d.drug || ""}`);
     if (type === "airway" && d.vent) this.flags.vent = true;
     if (d.verdict === "bad") { this.m.bad++; this.m.errors.push(d.what || type); } else if (d.verdict === "warn") this.m.warn++;
     if (type === "shock" && d.verdict === "ok" && this.st.state === "arrest" && this.m.firstShock === null && this.m.vfStart !== null) this.m.firstShock = this.t - this.m.vfStart;
@@ -341,14 +343,14 @@ class Runner {
       if (pool.length) { const e = pool[Math.floor(Math.random() * pool.length)]; this.curEv = { ...e, at: this.t, tried: [] }; this.evN++; this.m.ev.n++; if (e.fx && this.api.fx) this.api.fx(e.fx, true); this.api.event(this.curEv); }
     }
     if (this.curEv && !this.curEv.late && this.t - this.curEv.at > 30) { this.curEv.late = true; this.m.warn++; this.log("warn", "Zdarzenie", "Ponad 30 s bez reakcji na zdarzenie."); }
-    if (this.st.after && this.stT >= this.st.after[0]) { const nx = this.st.after[1]; this.st.after = null; if (nx !== "__finish") this.log("warn", "Zmiana stanu", "Stan pacjenta się zmienia."); this.go(nx); return; }
+    if (this.st.after && this.stT >= this.st.after[0]) { const nx = this.st.after[1]; this.st = { ...this.st, after: null }; if (nx !== "__finish") this.log("warn", "Zmiana stanu", "Stan pacjenta się zmienia."); this.go(nx); return; }
     const due = this.timers.find(x => this.t >= x.at); if (due) { this.timers = this.timers.filter(x => x !== due); this.go(due.stage); }
   }
   finish(note) {
     if (this.done) return; this.done = true; const m = this.m; if (this.curEv && this.curEv.fx && this.api.fx) this.api.fx(this.curEv.fx, false); this.curEv = null; if (this.api.event) this.api.event(null);
-    let score = 100; const rows = [];
+    let score = 100, fin = true; const rows = [], good = m.good.size + (m.cprS ? 1 : 0);
     rows.push(["Czas scenariusza", `${Math.floor(this.t / 60)} min ${this.t % 60} s`, null]);
-    rows.push(["Błędy / uwagi", `${m.bad} / ${m.warn}`, m.bad ? "bad" : m.warn ? "warn" : "ok"]); score -= m.bad * 10 + m.warn * 4;
+    rows.push(["Błędy / uwagi", `${m.bad} / ${m.warn}`, m.bad ? "bad" : m.warn ? "warn" : good ? "ok" : null]); score -= m.bad * 10 + m.warn * 4;
     if (m.arrestS) { const f = Math.round(100 * m.cprS / m.arrestS); rows.push(["Uciskanie w czasie zatrzymania krążenia", `${f}% (cel: ponad 80%)`, f >= 80 ? "ok" : f >= 60 ? "warn" : "bad"]); if (f < 80) score -= f < 60 ? 15 : 7; }
     if (m.vfStart !== null) { const v = m.firstShock; rows.push(["Pierwsze skuteczne wyładowanie w VF", v === null ? "brak" : `po ${v} s`, v === null ? "bad" : v <= 60 ? "ok" : v <= 120 ? "warn" : "bad"]); if (v === null || v > 60) score -= v === null || v > 120 ? 15 : 6; }
     if (m.nonShockStart !== null) { const v = m.firstAdr; rows.push(["Adrenalina w rytmie niedefibrylacyjnym", v === null ? "nie podano" : `po ${v} s`, v === null ? "bad" : v <= 180 ? "ok" : "warn"]); if (v === null || v > 180) score -= v === null ? 15 : 6; }
@@ -359,9 +361,12 @@ class Runner {
     const eqAll = Object.values(this.sc.stages || {}).flatMap(x => x.equip || []);
     if (eqAll.length) { const got = eqAll.filter(k => this.flags["e_" + k]).length; rows.push(["Zaopatrzenie i unieruchomienie", `${got}/${eqAll.length}`, got === eqAll.length ? "ok" : got ? "warn" : "bad"]); score -= (eqAll.length - got) * 8; }
     if (m.ev.n) { rows.push(["Zdarzenia losowe", `${m.ev.ok}/${m.ev.n} opanowane od razu`, m.ev.ok === m.ev.n ? "ok" : m.ev.ok ? "warn" : "bad"]); score -= (m.ev.n - m.ev.ok) * 4; }
-    if (this.sc.stages && this.st) { const cur = this.st, fin = cur && (!cur.after || cur.after[1] === "__finish") && !cur.choices;
-      rows.push(["Scenariusz doprowadzony do końca", fin ? "tak" : "nie – przerwany w trakcie", fin ? "ok" : "bad"]); if (!fin) score -= 30; }
+    /* ukończony = pacjent dotarł do etapu końcowego (nie startowego); przerwany traci 40 pkt, więc nie przekroczy progu OSCE (70) */
+    if (this.sc.stages && this.st) { const cur = this.sc.stages[this.stId]; fin = !!cur && this.stId !== this.sc.start && !!cur.after && cur.after[1] === "__finish";
+      rows.push(["Scenariusz doprowadzony do końca", fin ? "tak" : "nie – przerwany w trakcie", fin ? "ok" : "bad"]); if (!fin) score -= 40; }
     if (this.sc.abcde) { const n = m.abc.size; rows.push(["Ocena ABCDE", `${n}/5 elementów`, n >= 5 ? "ok" : n >= 3 ? "warn" : "bad"]); if (n < 5) score -= (5 - n) * 3; }
+    /* przerwany scenariusz: punkty tylko za to, co zrobiono dobrze – po 10 za działanie */
+    if (!fin) { rows.push(["Dobre działania", good ? `${good}` : "0 – bez dobrych działań nie ma punktów", good ? "warn" : "bad"]); score = Math.min(score, good * 10); }
     score = Math.max(0, Math.min(100, score));
     this.api.summary({ title: this.sc.title, who: this.sc.who, id: this.sc.id, note: note || "", score, rows, errors: m.errors });
   }

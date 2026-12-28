@@ -92,7 +92,7 @@ window.startQuiz = (root, engine, opts) => {
     try {
       const r = await engine.grade(answers, sec, level);
       $("res").hidden = false; $("resEmpty").hidden = true;
-      $("res").innerHTML = `<div class="sum-head"><div><span class="label">Egzamin</span><h3>${r.score}/${r.total} poprawnych</h3><p class="mut">Czas: ${Math.floor(sec / 60)} min ${sec % 60} s</p></div><div class="score-ring" style="--p:${Math.round(100 * r.score / r.total)}"><b>${Math.round(100 * r.score / r.total)}%</b><small>${r.score / r.total >= .9 ? "bardzo dobrze" : r.score / r.total >= .7 ? "zaliczone" : "do powtórki"}</small></div></div>
+      $("res").innerHTML = `<div class="sum-head"><div><span class="label">Egzamin</span><h3>${r.score}/${r.total} poprawnych</h3><p class="mut">Czas: ${Math.floor(sec / 60)} min ${sec % 60} s</p></div><div class="score-ring ${r.score / r.total >= .7 ? "ok" : r.score / r.total >= .5 ? "warn" : "bad"}" style="--p:${Math.round(100 * r.score / r.total)}"><b>${Math.round(100 * r.score / r.total)}%</b><small>${r.score / r.total >= .9 ? "bardzo dobrze" : r.score / r.total >= .7 ? "zaliczone" : "do powtórki"}</small></div></div>
         <table class="crit exam-t"><tbody>${r.results.map((x, i) => `<tr><th scope="row">${i + 1}. ${esc(x.name)}</th><td><span class="dot ${x.ok ? "ok" : "bad"}"></span>${esc(x.answer || "(brak)")}</td></tr>`).join("")}</tbody></table>`;
       fb(r.score / r.total >= .7 ? "ok" : "near", `Egzamin zakończony: ${r.score}/${r.total}.`);
     } catch (err) { fb("bad", err.message); }

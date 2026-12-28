@@ -122,7 +122,7 @@ window.startTrain = (root, RH, judge) => {
     rows.push(["ST", has(t[3], f.get("st")), lblAny("st", t[3])]);
     rows.push(["Rozpoznanie", dx.kind === "ok", BY[slug].name + (dx.kind === "near" ? " (blisko – " + dx.msg + ")" : "")]);
     const pts = rows.filter(r => r[1]).length, pct = Math.round(100 * pts / rows.length);
-    fb(pct >= 70 ? "ok" : "near", `<div class="sum-head"><b>Opis: ${pts}/${rows.length} pól poprawnie</b><div class="score-ring" style="--p:${pct}"><b>${pct}%</b><small>${pct >= 85 ? "bardzo dobrze" : pct >= 70 ? "dobrze" : "do poprawy"}</small></div></div>
+    fb(pct >= 70 ? "ok" : "near", `<div class="sum-head"><b>Opis: ${pts}/${rows.length} pól poprawnie</b><div class="score-ring ${pct >= 70 ? "ok" : pct >= 50 ? "warn" : "bad"}" style="--p:${pct}"><b>${pct}%</b><small>${pct >= 85 ? "bardzo dobrze" : pct >= 70 ? "dobrze" : "do poprawy"}</small></div></div>
       <table class="crit"><tbody>${rows.map(([k, ok, v]) => `<tr><th scope="row">${k}</th><td><span class="dot ${ok ? "ok" : "bad"}"></span>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="tip">${esc(BY[slug].tip)}</p>`);
     close(pct >= 70, `${pts}/${rows.length}`);
   };

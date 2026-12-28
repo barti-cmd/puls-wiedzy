@@ -71,6 +71,7 @@ const D = {
   "szybkie powtórki – częściej wracają te, których nie znasz": "quick reviews – cards you don't know come back more often", "Zacznij od nowa": "Start over", "Dzieci": "Children", "Ocena": "Assessment",
   "Pokaż odpowiedź ": "Show answer", "Wiedziałem": "I knew it", "Nie wiedziałem": "I didn't know", "nowe": "new", "słabo": "weak", "średnio": "fair", "dobrze": "good", "umiem": "mastered",
   "Oś czasu": "Timeline", "Podsumowanie": "Summary", "Drukuj raport / zapisz PDF": "Print report / save PDF", "Kopiuj tekst": "Copy text",
+  "Dobre działania": "Correct actions", "0 – bez dobrych działań nie ma punktów": "0 – no correct actions, no points",
   "Moje wyniki": "My results", "Tryb instruktora": "Instructor mode", "Ekran kursanta (kod sali)": "Student screen (room code)", "Zaloguj": "Log in", "Załóż konto": "Sign up", "Wyloguj": "Log out",
 };
 const PARTS = { "Ból w klatce piersiowej": "Chest pain", "Kołatanie serca": "Palpitations", "Zasłabnięcie w domu": "Collapse at home", "Nagłe zatrzymanie krążenia": "Sudden cardiac arrest",

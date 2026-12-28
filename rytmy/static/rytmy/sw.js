@@ -1,5 +1,5 @@
 /* Service worker: aplikacja działa offline (quiz lokalnie, symulator, atlas, leki, fiszki). */
-const VER = "ekg-a1dfa35e01";
+const VER = "ekg-4349196c02";
 const PRE = ["/", "/offline/", "/manifest.webmanifest", "/static/rytmy/app-dj.js", "/static/rytmy/atlas-core.js", "/static/rytmy/capno.js", "/static/rytmy/cases.js", "/static/rytmy/challenge.js", "/static/rytmy/clinical.js", "/static/rytmy/compare.js", "/static/rytmy/device.js", "/static/rytmy/drugs.js", "/static/rytmy/ekg.js", "/static/rytmy/ekran.js", "/static/rytmy/en-dict.js", "/static/rytmy/equip.js", "/static/rytmy/flash.js", "/static/rytmy/i18n.js", "/static/rytmy/icon-192.png", "/static/rytmy/icon-512.png", "/static/rytmy/instruktor.js", "/static/rytmy/judge.js", "/static/rytmy/leki.js", "/static/rytmy/path.js", "/static/rytmy/patient.js", "/static/rytmy/pulse.js", "/static/rytmy/quiz-core.js", "/static/rytmy/research.js", "/static/rytmy/scenarios.js", "/static/rytmy/sim.js", "/static/rytmy/style.css", "/static/rytmy/syringe.js", "/static/rytmy/theme.js", "/static/rytmy/train.js", "/static/rytmy/triage.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => Promise.all(PRE.map(u => c.add(new Request(u, { credentials: "same-origin" })).catch(() => {})))).then(() => self.skipWaiting()));

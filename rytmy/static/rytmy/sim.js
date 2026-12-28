@@ -310,14 +310,15 @@ window.startSim = (root, { rhythms, groups, algoUrl, remote }) => {
       <ol class="tl-list">${key.map(e => `<li class="${e.v}"><span class="mono">${e.t}</span> <b>${esc(e.what)}</b> ${esc(e.msg)}</li>`).join("")}</ol></div>`;
   };
   const showSummary = r => {
+    const lvl = r.score >= 75 ? "ok" : r.score >= 50 ? "warn" : "bad";   // kolor koła i ocena dla prowadzącego
     if (runner && runner.osce) {
       const pass = r.score >= 70; r.rows.unshift(["Egzamin praktyczny (OSCE)", `${pass ? "ZALICZONY" : "NIEZALICZONY"} – próg 70 pkt, czas ${mmss(480 - Math.max(0, osceLeft))}`, pass ? "ok" : "bad"]); r.title = "OSCE: " + r.title;
       try { const h = JSON.parse(localStorage.getItem("ekg-osce") || "[]"); h.push({ t: r.title, s: r.score, at: Date.now() }); localStorage.setItem("ekg-osce", JSON.stringify(h.slice(-30))); } catch (e) {}
       clearInterval(osceT); osceT = null;
-    } setTimeout(() => mcr(r.title, r.note), 0); dispatchEvent(new CustomEvent("ekg:done", { detail: { kind: "scn", score: r.score, id: r.id, osce: !!(runner && runner.osce) } })); if (remote) remote.onEvent("summary", { score: r.score, title: r.title, verdict: r.score >= 75 ? "ok" : r.score >= 50 ? "warn" : "bad" });
+    } setTimeout(() => mcr(r.title, r.note), 0); dispatchEvent(new CustomEvent("ekg:done", { detail: { kind: "scn", score: r.score, id: r.id, osce: !!(runner && runner.osce) } })); if (remote) remote.onEvent("summary", { score: r.score, title: r.title, verdict: lvl });
     const el = $("[data-scn-sum]"); if (!el) return; el.hidden = false; $("[data-scn-task]").hidden = true;
     const grade = r.score >= 90 ? "bardzo dobrze" : r.score >= 75 ? "dobrze" : r.score >= 50 ? "do poprawy" : "powtórz scenariusz";
-    el.innerHTML = `<div class="sum-head"><div><span class="label">Podsumowanie</span><h3>${esc(r.title)}</h3>${r.note ? `<p class="mut">${esc(r.note)}</p>` : ""}</div><div class="score-ring" style="--p:${r.score}"><b>${r.score}</b><small>${grade}</small></div></div>
+    el.innerHTML = `<div class="sum-head"><div><span class="label">Podsumowanie</span><h3>${esc(r.title)}</h3>${r.note ? `<p class="mut">${esc(r.note)}</p>` : ""}</div><div class="score-ring ${lvl}" style="--p:${r.score}"><b>${r.score}</b><small>${grade}</small></div></div>
       <table class="crit"><tbody>${r.rows.map(([k, v, c]) => `<tr><th scope="row">${esc(k)}</th><td><span class="dot ${c || ""}"></span>${esc(v)}</td></tr>`).join("")}</tbody></table>
       ${r.errors.length ? `<p class="mut">Błędne decyzje: ${esc(r.errors.join(", "))}. Szczegóły w dzienniku.</p>` : ""}${timeline()}
       <div class="actions"><button type="button" class="btn alt" data-print-rep>Drukuj raport / zapisz PDF</button></div>`;

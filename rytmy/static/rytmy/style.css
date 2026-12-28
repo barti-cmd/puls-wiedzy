@@ -369,9 +369,10 @@ main.wrap { display: grid; gap: 0; }
 .toolbar .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sum-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .sum-head h3 { font-size: 1.35rem; }
-.score-ring { --p: 0; width: 96px; height: 96px; border-radius: 50%; display: grid; place-content: center; text-align: center; flex: none;
-  background: radial-gradient(closest-side, var(--surface) 78%, transparent 80% 100%), conic-gradient(var(--acc) calc(var(--p) * 1%), var(--line) 0); }
-.score-ring b { font: 600 1.6rem/1 var(--fd); } .score-ring small { font-size: .68rem; color: var(--mut); }
+.score-ring { --p: 0; --c: var(--acc); width: 116px; height: 116px; border-radius: 50%; display: grid; place-content: center; text-align: center; flex: none;
+  background: radial-gradient(closest-side, var(--surface) 78%, transparent 80% 100%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0); }
+.score-ring.warn { --c: var(--warn); } .score-ring.bad { --c: var(--bad); }
+.score-ring b { font: 600 1.6rem/1 var(--fd); } .score-ring small { font-size: .68rem; line-height: 1.15; max-width: 66px; margin: 3px auto 0; color: var(--mut); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--mut); vertical-align: 1px; }
 .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
 .exam-t th { width: auto; text-transform: none; letter-spacing: 0; font: 500 .9rem var(--fb); color: var(--fg); }
