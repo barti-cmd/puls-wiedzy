@@ -37,6 +37,8 @@ class PageTests(TestCase):
                            ("fiszki", None), ("trening", None), ("wyniki", None), ("wyniki_csv", None), ("dolacz", None), ("login", None), ("signup", None), ("offline", None)]:
             r = self.client.get(reverse("rytmy:" + name, args=args))
             self.assertEqual(r.status_code, 200, name)
+            if name != "wyniki_csv":
+                self.assertContains(r, "<footer", count=1, msg_prefix=name)
         self.assertEqual(self.client.get(reverse("rytmy:rytm", args=["nie-ma"])).status_code, 404)
 
     def test_app_page_has_all_views(self):
