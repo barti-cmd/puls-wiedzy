@@ -1,4 +1,4 @@
-/* Wersja Django: widoki Quiz / Symulator / Atlas / Algorytmy / Leki / Fiszki na #hash.
+/* Wersja Django: widoki Quiz / Symulator / EKG / Atlas / Algorytmy / Leki / Fiszki na #hash.
    Quiz pyta serwer (wyniki zapisują się w bazie); bez sieci przełącza się na silnik lokalny. */
 (() => {
 const CFG = JSON.parse(document.getElementById("app-cfg").textContent);
@@ -78,19 +78,21 @@ const showAtlas = slug => {
 };
 document.addEventListener("click", e => { const a = e.target.closest("[data-atlas]"); if (a) { aSlug = a.dataset.atlas; if (location.hash === "#atlas") { e.preventDefault(); showAtlas(aSlug); scrollTo({ top: 0 }); } } });
 
-const VIEWS = { quiz: "v-quiz", symulator: "v-sim", atlas: "v-atlas", algorytmy: "v-algo", leki: "v-leki", fiszki: "v-flash", trening: "v-train" };
-let flashStarted = false, lekiStarted = false, trainStarted = false, atlasShown = null;
+const VIEWS = { quiz: "v-quiz", symulator: "v-sim", ekg: "v-ekg", atlas: "v-atlas", algorytmy: "v-algo", leki: "v-leki", fiszki: "v-flash", trening: "v-train" };
+let flashStarted = false, lekiStarted = false, trainStarted = false, ekgStarted = false, atlasShown = null;
 const route = () => {
-  const h = location.hash.slice(1) || CFG.start || "quiz"; const v = h.startsWith("al-") ? "algorytmy" : (VIEWS[h] ? h : "quiz");
+  /* bez sieci pod każdym adresem jest kopia strony głównej, więc widok wynika wtedy z adresu, np. /ekg/ */
+  const seg = location.pathname.split("/")[1], h = location.hash.slice(1) || (VIEWS[seg] ? seg : CFG.start) || "quiz"; const v = h.startsWith("al-") ? "algorytmy" : h.startsWith("ekg-") ? "ekg" : (VIEWS[h] ? h : "quiz");
   Object.entries(VIEWS).forEach(([k, id]) => $(id).hidden = k !== v);
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (v === "symulator") startSimOnce();
   if (v === "leki" && !lekiStarted) { lekiStarted = true; startLeki($("v-leki")); startCalc($("v-leki").querySelector("[data-calc]")); if (window.startInfCalc) startInfCalc($("v-leki").querySelector("[data-inf]")); }
   if (v === "fiszki" && !flashStarted) { flashStarted = true; startFlash($("v-flash"), RH); }
   if (v === "trening" && !trainStarted) { trainStarted = true; startTrain($("v-train"), RH, judge); }
+  if (v === "ekg" && !ekgStarted) { ekgStarted = true; startBasics($("v-ekg")); }
   if (v === "atlas" && atlasShown !== aSlug) { atlasShown = aSlug; showAtlas(aSlug); }
   if (v === "atlas" && !window.__cmp) { window.__cmp = true; startCompare(document.querySelector("#v-atlas [data-cmp]"), RH); }
-  if (h.startsWith("al-")) { const el = $(h); if (el) el.scrollIntoView(); } else scrollTo({ top: 0 });
+  if (h.startsWith("al-") || h.startsWith("ekg-")) { const el = $(h); if (el) el.scrollIntoView(); } else scrollTo({ top: 0 });
 };
 addEventListener("hashchange", route); route();
 

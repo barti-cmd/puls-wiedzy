@@ -114,12 +114,13 @@ def _rhythm_list(full=False):
 # ---------- strony ----------
 
 APP_JS = ["ekg.js", "clinical.js", "drugs.js", "syringe.js", "patient.js", "device.js", "judge.js", "quiz-core.js",
-          "scenarios.js", "sim.js", "equip.js", "atlas-core.js", "compare.js", "leki.js", "flash.js", "cases.js", "capno.js", "triage.js", "path.js", "challenge.js", "train.js", "app-dj.js"]
+          "scenarios.js", "sim.js", "equip.js", "atlas-core.js", "compare.js", "leki.js", "flash.js", "cases.js", "capno.js", "triage.js", "path.js", "challenge.js", "train.js",
+          "basics-heart.js", "basics-body.js", "basics-leads.js", "basics.js", "app-dj.js"]
 SIM_JS = ["ekg.js", "clinical.js", "drugs.js", "syringe.js", "patient.js", "device.js", "judge.js", "quiz-core.js", "scenarios.js", "sim.js", "equip.js"]
 
 
 def _app(request, start, atlas=None):
-    """Jedna strona z widokami Quiz / Symulator / Atlas / Algorytmy / Leki / Fiszki (przełączanie na #hash)."""
+    """Jedna strona z widokami Quiz / Symulator / EKG / Atlas / Algorytmy / Leki / Fiszki (przełączanie na #hash)."""
     level = _level(request)
     rhythms = _rhythm_list(full=True)
     if not rhythms:
@@ -147,6 +148,10 @@ def atlas(request, slug=None):
 
 def sim(request):
     return _app(request, "symulator")
+
+
+def ekg(request):
+    return _app(request, "ekg")
 
 
 def algorithms(request):

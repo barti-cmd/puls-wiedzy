@@ -1,0 +1,188 @@
+{% verbatim %}
+<section class="view ekg" id="v-ekg" hidden>
+  <div class="ekg-top">
+    <h2>EKG od podstaw</h2>
+    <p>EKG zapisuje prąd, który uruchamia skurcz serca. Zobacz po kolei, jak pracuje serce i skąd biorą się załamki PQRST, gdzie nakleić elektrody, co widzi każde z 12 odprowadzeń i jak odczytać wydruk.</p>
+  </div>
+  <nav class="al-nav ekg-nav" aria-label="Rozdziały"><a href="#ekg-serce">Praca serca i PQRST</a><a href="#ekg-elektrody">Elektrody</a><a href="#ekg-odprowadzenia">12 odprowadzeń</a><a href="#ekg-odczyt">Papier i odczyt</a></nav>
+
+  <!-- 1. praca serca -->
+  <section class="al" id="ekg-serce">
+    <h2>Praca serca i cykl PQRST</h2>
+    <p class="ekg-lead">Najpierw prąd, potem ruch. Żółta fala na rysunku to pobudzenie elektryczne, a skurcz mięśnia zaczyna się chwilę po niej. Kursor na zapisie pokazuje w EKG ten sam moment co rysunek serca.</p>
+    <div class="ekg-play" role="group" aria-label="Odtwarzanie cyklu">
+      <button type="button" class="btn" data-hb-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.5-7.500z" data-ico-play /><path d="M7 5h4v14H7zM14 5h4v14h-4z" data-ico-pause hidden /></svg><span data-hb-playtxt>Odtwórz</span></button>
+      <div class="seg" role="group" aria-label="Tempo"><button type="button" data-hb-speed="0.08" aria-pressed="false">Bardzo wolno</button><button type="button" data-hb-speed="0.2" aria-pressed="true">Wolno</button><button type="button" data-hb-speed="1" aria-pressed="false">Jak w życiu</button></div>
+      <p class="ekg-now" data-hb-now></p>
+    </div>
+    <div class="ekg-heart">
+      <figure class="ekg-fig">
+        <div class="hb" data-hb-heart></div>
+        <figcaption class="ekg-tools">
+          <div class="seg" role="group" aria-label="Podpisy na rysunku"><button type="button" data-hb-lab="anat" aria-pressed="true">Budowa</button><button type="button" data-hb-lab="sys" aria-pressed="false">Układ przewodzący</button><button type="button" data-hb-lab="" aria-pressed="false">Bez podpisów</button></div>
+          <span class="ekg-chk"><label class="chk"><input type="checkbox" data-hb-blood checked> Krew</label><label class="chk"><input type="checkbox" data-hb-vec> Wektor elektryczny</label></span>
+        </figcaption>
+      </figure>
+      <div class="ekg-side">
+        <div class="ekg-line" data-hb-line></div>
+      </div>
+      <div class="ekg-pick">
+        <div class="ekg-chips" role="group" aria-label="Fazy cyklu" data-hb-chips></div>
+        <div class="ekg-info" data-hb-info aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="two ekg-two">
+      <div>
+        <h3>Droga impulsu</h3>
+        <ol class="ekg-steps" data-hb-steps>
+          <li><button type="button" data-t="8" data-l="sys"><b>Węzeł zatokowy</b><span>Naturalny rozrusznik w prawym przedsionku. Sam wysyła 60–100 impulsów na minutę.</span></button></li>
+          <li><button type="button" data-t="62" data-l="sys"><b>Przedsionki</b><span>Fala obejmuje prawy przedsionek, a pęczkiem Bachmanna przechodzi do lewego. W EKG powstaje załamek P.</span></button></li>
+          <li><button type="button" data-t="118" data-l="sys"><b>Węzeł przedsionkowo-komorowy (AV)</b><span>Zwalnia impuls o około 100 ms, żeby komory zdążyły się napełnić. Gdy węzeł zatokowy zawiedzie, przejmuje rytm z częstością 40–60/min.</span></button></li>
+          <li><button type="button" data-t="160" data-l="sys"><b>Pęczek Hisa i jego odnogi</b><span>Jedyna prawidłowa droga elektryczna z przedsionków do komór. Prawa i lewa odnoga biegną po obu stronach przegrody.</span></button></li>
+          <li><button type="button" data-t="196" data-l="sys"><b>Włókna Purkinjego</b><span>Rozprowadzają impuls po ścianach komór w mniej niż 0,1 s. Dlatego prawidłowy zespół QRS jest wąski.</span></button></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Jedno uderzenie w liczbach</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Skurcz przedsionków</th><td>około 100 ms. Dopycha do komór ostatnie 20–30% krwi.</td></tr>
+          <tr><th scope="row">Skurcz izowolumetryczny</th><td>około 50 ms. Wszystkie zastawki zamknięte, ciśnienie w komorach rośnie.</td></tr>
+          <tr><th scope="row">Wyrzut</th><td>około 290 ms. Każda komora wyrzuca 70–80 ml krwi.</td></tr>
+          <tr><th scope="row">Rozkurcz izowolumetryczny</th><td>około 80 ms. Zastawki znów zamknięte, ciśnienie w komorach spada.</td></tr>
+          <tr><th scope="row">Napełnianie</th><td>Reszta cyklu. Krew sama wpływa z przedsionków do komór, najszybciej na początku.</td></tr>
+          <tr><th scope="row">Tony serca</th><td>Pierwszy: zamknięcie zastawek mitralnej i trójdzielnej. Drugi: zamknięcie zastawek aortalnej i pnia płucnego.</td></tr>
+          <tr><th scope="row">Pojemność minutowa</th><td>72 uderzenia × 70 ml to około 5 litrów krwi na minutę.</td></tr>
+        </tbody></table>
+        <p class="note">Rysunek pokazuje spoczynek przy częstości 72/min. Czasy są przybliżone i zależą od częstości rytmu.</p>
+      </div>
+    </div>
+    <p class="tip">Prawidłowy zapis EKG mówi, że impuls idzie dobrą drogą. Nie mówi, czy serce skutecznie pompuje krew. W PEA na ekranie widać zespoły QRS, a tętna nie ma, dlatego zawsze oceniaj pacjenta, nie tylko monitor.</p>
+  </section>
+
+  <!-- 2. elektrody -->
+  <section class="al" id="ekg-elektrody">
+    <h2>Elektrody: gdzie je nakleić</h2>
+    <p class="ekg-lead">Do standardowego EKG potrzebujesz 10 elektrod: 4 na kończynach i 6 na klatce piersiowej. Z ich sygnałów aparat wylicza 12 odprowadzeń. Kliknij elektrodę na rysunku albo na liście.</p>
+    <div class="ekg-body">
+      <figure class="ekg-fig">
+        <div class="seg ekg-views" role="group" aria-label="Widok rysunku"><button type="button" data-bd-view="chest" aria-pressed="true">Klatka piersiowa</button><button type="button" data-bd-view="limb" aria-pressed="false">Kończyny</button><button type="button" data-bd-view="right" aria-pressed="false">Prawokomorowe</button><button type="button" data-bd-view="back" aria-pressed="false">Tylne</button></div>
+        <div class="bd" data-bd-fig></div>
+        <figcaption class="ekg-tools"><label class="chk"><input type="checkbox" data-bd-ribs checked> Żebra i mostek</label><label class="chk"><input type="checkbox" data-bd-lines checked> Linie pomocnicze</label><label class="chk"><input type="checkbox" data-bd-heart> Serce</label></figcaption>
+      </figure>
+      <div class="ekg-side">
+        <div class="ekg-info el" data-bd-info aria-live="polite"></div>
+        <div class="ekg-ellist" data-bd-list></div>
+      </div>
+    </div>
+    <div class="two ekg-two">
+      <div>
+        <h3>Kolejność pracy</h3>
+        <ol class="ekg-num">
+          <li>Ułóż pacjenta na plecach, z rozluźnionymi rękami i nogami. Napięte mięśnie i ruch zakłócają zapis.</li>
+          <li>Odsłoń klatkę piersiową, nadgarstki i kostki. Osusz skórę, a gęste włosy zgól, jeśli elektroda nie trzyma.</li>
+          <li>Naklej elektrody kończynowe: prawa ręka, lewa ręka, lewa noga, prawa noga.</li>
+          <li>Znajdź kąt mostka i policz międzyżebrza. Naklej kolejno V1, V2, V4, V3, V5 i V6.</li>
+          <li>Podpisz zapis: imię i nazwisko, data, godzina, dolegliwości. Zanotuj nietypowe położenie elektrod.</li>
+          <li>Sprawdź wydruk, zanim zdejmiesz elektrody. W odprowadzeniu I załamek P i zespół QRS powinny być dodatnie, a w aVR ujemne.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Jak zapamiętać kolory</h3>
+        <div class="ekg-lights" aria-hidden="true"><svg viewBox="0 0 320 96"><path d="M52 48H268" class="ln"/><circle cx="46" cy="48" r="24" class="e-r"/><circle cx="122" cy="48" r="24" class="e-y"/><circle cx="198" cy="48" r="24" class="e-g"/><circle cx="274" cy="48" r="24" class="e-k"/><text x="46" y="53">R</text><text x="122" y="53" class="d">L</text><text x="198" y="53">F</text><text x="274" y="53">N</text><text x="46" y="90" class="c">prawa ręka</text><text x="122" y="90" class="c">lewa ręka</text><text x="198" y="90" class="c">lewa noga</text><text x="274" y="90" class="c">prawa noga</text></svg></div>
+        <p>Zacznij od prawej ręki pacjenta i idź w kolejności świateł drogowych: czerwona, żółta, zielona. Czarna trafia na prawą nogę.</p>
+        <p>Na klatce piersiowej kolory idą od V1: czerwona, żółta, zielona, brązowa, czarna, fioletowa.</p>
+        <p class="note">To kolory europejskie (IEC). W amerykańskich (AHA) prawa ręka jest biała, lewa czarna, lewa noga czerwona, a prawa zielona. Zawsze patrz też na litery na końcówce przewodu.</p>
+      </div>
+    </div>
+    <h3>Najczęstsze błędy</h3>
+    <div class="ekg-errs">
+      <div><b>Zamienione elektrody na rękach</b><p>W odprowadzeniu I załamek P, QRS i T są odwrócone, a aVR jest dodatnie. Zapis udaje dekstrokardię.</p></div>
+      <div><b>V1 i V2 za wysoko</b><p>Załamek R maleje, może pojawić się rSr′. Zapis udaje przebyty zawał ściany przedniej, blok prawej odnogi albo zespół Brugadów.</p></div>
+      <div><b>V5 i V6 za nisko</b><p>Zmienia się wysokość załamków R i łatwo o błędne rozpoznanie przerostu lewej komory.</p></div>
+      <div><b>Elektrody kończynowe na tułowiu</b><p>Zmieniają oś i wysokość załamków w odprowadzeniach kończynowych. Jeśli musisz tak zrobić, opisz to na wydruku.</p></div>
+    </div>
+  </section>
+
+  <!-- 3. odprowadzenia -->
+  <section class="al" id="ekg-odprowadzenia">
+    <h2>12 odprowadzeń: 12 spojrzeń na jedno serce</h2>
+    <p class="ekg-lead">Odprowadzenie to punkt widzenia. Gdy pobudzenie biegnie w stronę oka, zapis idzie w górę. Gdy się od niego oddala, zapis idzie w dół. Gdy biegnie w poprzek, wychylenie jest małe.</p>
+    <div class="ekg-leads">
+      <div class="ekg-side">
+        <div class="ekg-grid12" data-ld-grid role="group" aria-label="12 odprowadzeń w układzie wydruku"></div>
+        <div class="ekg-info" data-ld-info aria-live="polite"></div>
+      </div>
+      <figure class="ekg-fig ekg-look">
+        <div class="ekg-lookhead"><b class="mono" data-ld-name></b><span data-ld-plane></span><button type="button" class="btn-ghost" data-ld-play>Zatrzymaj</button></div>
+        <div class="ld" data-ld-fig></div>
+        <div class="ekg-onelead" data-ld-one></div>
+        <figcaption class="note" data-ld-cap></figcaption>
+      </figure>
+    </div>
+    <h3>Które odprowadzenia pokazują którą ścianę</h3>
+    <div class="ekg-walls" data-ld-walls></div>
+    <div class="two ekg-two">
+      <div>
+        <h3>Skąd 12 odprowadzeń z 10 elektrod</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">I, II, III</th><td>Dwubiegunowe (Einthovena). Mierzą różnicę napięć między dwiema kończynami. Zawsze I + III = II.</td></tr>
+          <tr><th scope="row">aVR, aVL, aVF</th><td>Wzmocnione (Goldbergera). Porównują jedną kończynę ze średnią z dwóch pozostałych.</td></tr>
+          <tr><th scope="row">V1–V6</th><td>Przedsercowe (Wilsona). Porównują elektrodę na klatce piersiowej ze średnią z trzech kończyn.</td></tr>
+          <tr><th scope="row">Czarna (N)</th><td>Elektroda odniesienia. Zmniejsza zakłócenia i nie tworzy własnego odprowadzenia.</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>Oś serca w dwóch krokach</h3>
+        <p>Oś to średni kierunek pobudzenia komór w płaszczyźnie czołowej. Prawidłowa mieści się między −30° a +90°.</p>
+        <table class="crit ekg-tbl ekg-axis"><thead><tr><th scope="col">QRS w I</th><th scope="col">QRS w aVF</th><th scope="col">Oś</th></tr></thead><tbody>
+          <tr><td>dodatni</td><td>dodatni</td><td><b>Prawidłowa</b></td></tr>
+          <tr><td>dodatni</td><td>ujemny</td><td><b>W lewo</b>, jeśli QRS w II też jest ujemny</td></tr>
+          <tr><td>ujemny</td><td>dodatni</td><td><b>W prawo</b></td></tr>
+          <tr><td>ujemny</td><td>ujemny</td><td><b>Skrajna</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. papier i odczyt -->
+  <section class="al" id="ekg-odczyt">
+    <h2>Papier EKG i odczyt krok po kroku</h2>
+    <p class="ekg-lead">Papier przesuwa się z prędkością 25 mm/s, a 1 mV ma wysokość 10 mm. W poziomie mierzysz czas, w pionie napięcie.</p>
+    <div class="ekg-paper">
+      <figure class="ekg-fig"><div data-pp-fig></div></figure>
+      <div class="ekg-side">
+        <h3>Policz częstość</h3>
+        <p>Policz duże kratki między dwoma szczytami R i podziel 300 przez tę liczbę.</p>
+        <div class="ekg-rate" data-pp-rate></div>
+        <label class="ekg-range">Odstęp RR w dużych kratkach<input type="range" min="1.5" max="7.5" step="0.1" value="4" data-pp-range></label>
+        <p class="note">Gdy rytm jest niemiarowy, policz zespoły QRS w 10 sekundach zapisu i pomnóż przez 6.</p>
+      </div>
+    </div>
+    <h3>Normy u dorosłych</h3>
+    <div class="ekg-scroll"><table class="crit ekg-norm"><thead><tr><th scope="col">Element</th><th scope="col">Prawidłowo</th><th scope="col">Małe kratki</th><th scope="col">O czym pomyśleć, gdy jest inaczej</th></tr></thead><tbody>
+      <tr><th scope="row">Załamek P</th><td>do 120 ms, do 2,5 mm</td><td>najwyżej 3</td><td>Szeroki lub wysoki: powiększenie przedsionka. Brak: migotanie przedsionków, rytm z łącza.</td></tr>
+      <tr><th scope="row">Odstęp PQ (PR)</th><td>120–200 ms</td><td>3–5</td><td>Dłuższy: blok AV. Krótszy: preekscytacja (WPW).</td></tr>
+      <tr><th scope="row">Zespół QRS</th><td>poniżej 120 ms</td><td>mniej niż 3</td><td>Szeroki: blok odnogi, pobudzenie z komór, hiperkaliemia, stymulator.</td></tr>
+      <tr><th scope="row">Odcinek ST</th><td>na linii podstawowej</td><td>0</td><td>Uniesienie: zawał, zapalenie osierdzia. Obniżenie: niedokrwienie, zmiany lustrzane.</td></tr>
+      <tr><th scope="row">Załamek T</th><td>dodatni poza aVR (w V1 bywa ujemny)</td><td>–</td><td>Spiczasty: hiperkaliemia. Ujemny: niedokrwienie, przerost, zatorowość płucna.</td></tr>
+      <tr><th scope="row">Odstęp QTc</th><td>do 470 ms (mężczyźni), do 480 ms (kobiety)</td><td>–</td><td>Powyżej 500 ms: duże ryzyko torsades. Sprawdź leki i elektrolity.</td></tr>
+      <tr><th scope="row">Częstość</th><td>60–100/min</td><td>15–25 między R</td><td>Poniżej 60: bradykardia. Powyżej 100: tachykardia.</td></tr>
+      <tr><th scope="row">Oś serca</th><td>od −30° do +90°</td><td>–</td><td>W lewo: blok przedniej wiązki lewej odnogi. W prawo: przeciążenie prawej komory.</td></tr>
+    </tbody></table></div>
+    <h3>Czytaj zawsze w tej samej kolejności</h3>
+    <ol class="ekg-read">
+      <li><b>Pacjent i zapis</b><span>Czy to ten pacjent? Data, godzina, dolegliwości, 25 mm/s i 10 mm/mV, brak zakłóceń.</span></li>
+      <li><b>Częstość</b><span>300 podziel przez duże kratki między R.</span></li>
+      <li><b>Miarowość</b><span>Porównaj kilka odstępów RR, najlepiej na długim pasku II.</span></li>
+      <li><b>Załamki P</b><span>Czy są? Czy każdy P poprzedza QRS? W rytmie zatokowym P jest dodatni w I i II, ujemny w aVR.</span></li>
+      <li><b>Odstęp PQ</b><span>Czy jest stały i mieści się w 120–200 ms?</span></li>
+      <li><b>Zespół QRS</b><span>Wąski czy szeroki? Jaki ma kształt w V1 i V6? Czy R rośnie od V1 do V5?</span></li>
+      <li><b>Oś serca</b><span>Spójrz na QRS w I i aVF.</span></li>
+      <li><b>Odcinek ST i załamek T</b><span>Sprawdź każdą ścianę osobno i poszukaj zmian lustrzanych.</span></li>
+      <li><b>Odstęp QT</b><span>Zmierz i przelicz na QTc.</span></li>
+      <li><b>Wniosek</b><span>Porównaj z poprzednim EKG i z tym, co mówi pacjent.</span></li>
+    </ol>
+    <div class="actions ekg-next"><a class="btn" href="#trening">Ćwicz pomiary</a><a class="btn alt" href="#atlas">Zobacz rytmy w atlasie</a><a class="btn alt" href="#quiz">Sprawdź się w quizie</a></div>
+  </section>
+</section>
+{% endverbatim %}

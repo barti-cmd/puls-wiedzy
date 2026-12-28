@@ -6,6 +6,8 @@ Nauka rozpoznawania rytmów na monitorze-defibrylatorze „DS-12”:
 
 - quiz z egzaminem – 37 rytmów i wzorców (w tym 12-odprowadzeniowe oraz dziecięce i noworodkowe),
 - trening pomiarów (częstość, PR, QRS, QT/QTc, oś) i pełnego opisu EKG, przypadek tygodnia z archiwum, ćwiczenie dnia z serią dni,
+- EKG od podstaw (bez logowania): animowana praca serca i cykl PQRST, miejsca naklejania elektrod (także V3R–V6R i V7–V9),
+  12 odprowadzeń z rzutem wektora serca, papier EKG i odczyt krok po kroku,
 - atlas z porównywarką dwóch rytmów (klasyczne pułapki, różnice w kryteriach),
 - symulator z 24 scenariuszami (NZK z ukrytą przyczyną 4H/4T, udar, uraz głowy, oparzenia, poród, NLS noworodka, hipotermia, sepsa, dzieci),
   zdarzeniami losowymi (wymioty, odłączona elektroda, brak tlenu, utrata dostępu, bateria, rodzina), raportem z osią czasu i drukiem do PDF,
@@ -29,7 +31,8 @@ Otwórz http://127.0.0.1:8000/
 
 | Adres | Co |
 |---|---|
-| `/` | Aplikacja: Quiz, Symulator, Trening, Atlas, Algorytmy, Leki, Fiszki (przełączanie zakładkami) |
+| `/` | Aplikacja: Quiz, Symulator, Trening, EKG, Atlas, Algorytmy, Leki, Fiszki (przełączanie zakładkami) |
+| `/ekg/` | EKG od podstaw: praca serca i PQRST, elektrody, odprowadzenia, odczyt; dla wszystkich, także niezalogowanych |
 | `/wyniki/` | Skuteczność w rytmach, aktywność z 14 dni, egzaminy; `/wyniki/csv/` – eksport do Excela |
 | `/instruktor/` | Tylko administrator. Prowadzący: gotowe zestawy zajęć, rytm, stan i parametry pacjenta, ranking kursantów na żywo, eksport sali do CSV |
 | `/ekran/` | Kursant wpisuje kod sali i imię (widoczne w rankingu) |
@@ -39,7 +42,7 @@ Otwórz http://127.0.0.1:8000/
 ## Aplikacja na telefon (PWA)
 
 Strona ma manifest i service worker (`/sw.js`). Na telefonie: menu przeglądarki → „Dodaj do ekranu głównego”.
-Bez internetu działają symulator, atlas, algorytmy, leki, fiszki i quiz (sprawdzanie lokalne, wyniki
+Bez internetu działają symulator, EKG od podstaw, atlas, algorytmy, leki, fiszki i quiz (sprawdzanie lokalne, wyniki
 nie zapisują się wtedy w bazie). Instalacja wymaga HTTPS (poza `localhost`).
 
 ## Wdrożenie na własną domenę

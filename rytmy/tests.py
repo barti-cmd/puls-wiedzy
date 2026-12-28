@@ -33,7 +33,7 @@ class MatchingTests(TestCase):
 
 class PageTests(TestCase):
     def test_pages(self):
-        for name, args in [("quiz", None), ("atlas", None), ("rytm", ["vf"]), ("sim", None), ("algorytmy", None), ("leki", None),
+        for name, args in [("quiz", None), ("atlas", None), ("rytm", ["vf"]), ("sim", None), ("ekg", None), ("algorytmy", None), ("leki", None),
                            ("fiszki", None), ("trening", None), ("wyniki", None), ("wyniki_csv", None), ("dolacz", None), ("login", None), ("signup", None), ("offline", None)]:
             r = self.client.get(reverse("rytmy:" + name, args=args))
             self.assertEqual(r.status_code, 200, name)
@@ -43,8 +43,27 @@ class PageTests(TestCase):
 
     def test_app_page_has_all_views(self):
         html = self.client.get("/").content.decode()
-        for v in ["v-quiz", "v-sim", "v-atlas", "v-algo", "v-leki", "v-flash", "v-train", "data-daily", "data-calc", "data-s-mcr", "app-dj.js", 'id="app-cfg"']:
+        for v in ["v-quiz", "v-sim", "v-ekg", "v-atlas", "v-algo", "v-leki", "v-flash", "v-train", "data-daily", "data-calc", "data-s-mcr", "app-dj.js", 'id="app-cfg"']:
             self.assertIn(v, html)
+
+    def test_ekg_tab_for_everyone(self):
+        """„EKG od podstaw”: zakładka i treść dla niezalogowanych, zwykłych kont i administratora."""
+        for user in (None, User.objects.create_user("zwykly", password="x"), User.objects.create_superuser("admin", password="x")):
+            c = Client()
+            if user:
+                c.force_login(user)
+            for url in ("/", reverse("rytmy:ekg")):
+                html = c.get(url).content.decode()
+                self.assertIn('data-v="ekg"', html, (user, url))
+                for part in ("ekg-serce", "ekg-elektrody", "ekg-odprowadzenia", "ekg-odczyt"):
+                    self.assertEqual(html.count(f'id="{part}"'), 1, (user, url, part))
+
+    def test_offline_list_has_all_app_scripts(self):
+        from .views import APP_JS
+        sw = b"".join(self.client.get("/sw.js").streaming_content).decode()
+        for name in APP_JS:
+            self.assertIn(f'"/static/rytmy/{name}"', sw)
+        self.assertIn('"/ekg/"', sw)
 
     def test_pwa(self):
         m = self.client.get(reverse("rytmy:manifest"))

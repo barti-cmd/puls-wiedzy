@@ -1,5 +1,5 @@
 {% extends "rytmy/base.html" %}{% load static %}
-{% block content %}{% include "rytmy/_spa.html" %}{% endblock %}
+{% block content %}{% include "rytmy/_spa.html" %}{% include "rytmy/_ekg.html" %}{% endblock %}
 {% block scripts %}
 {{ cfg|json_script:"app-cfg" }}
 <template id="weak-src">{% include "rytmy/_weak.html" %}</template>
