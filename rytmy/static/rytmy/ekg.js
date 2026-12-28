@@ -3,8 +3,11 @@
 (() => {
 const FS = 500, TOTAL = 60, N = FS * TOTAL;
 const T = s => (window.I18N ? I18N.tx(s) : s);
-const rnd = (a, b) => a + Math.random() * (b - a);
-const pick = a => a[Math.floor(Math.random() * a.length)];
+/* losowanie przykładu; build(slug, { seed }) daje zawsze ten sam zapis (symulator patologii w zakładce EKG) */
+let rand = Math.random;
+const seeded = q => () => { q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rnd = (a, b) => a + rand() * (b - a);
+const pick = a => a[Math.floor(rand() * a.length)];
 const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const wrapT = t => ((t % TOTAL) + TOTAL) % TOTAL;
@@ -30,15 +33,16 @@ const WIDE = { // morfologie szerokich zespołów: główny wektor, druga faza
   rbbb: [unit([-.35, .4, .85]), unit([.75, .45, -.3])],
   sup: [unit([.35, -.75, -.55]), unit([-.45, -.15, .85])],
 };
+const wideOf = o => WIDE[o && o.wide] || null;
 
 class Sig {
-  constructor() { this.c = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]; this.beats = []; this.spikes = []; this.rate = null; this.cache = {}; this.noise = .008; this.wander = .035; this.meta = { pr: null, qrs: [], qt: [] }; }
+  constructor() { this.c = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]; this.beats = []; this.spikes = []; this.ps = []; this.foci = new Map(); this.rate = null; this.cache = {}; this.noise = .008; this.wander = .035; this.meta = { pr: null, qrs: [], qt: [] }; }
   g(mu, a, s, s2, v) {
     s2 = s2 || s; if (mu < -1 || mu > TOTAL + 1) return;
     const [x, y, z] = this.c, i0 = Math.max(0, Math.floor((mu - 4 * s) * FS)), i1 = Math.min(N - 1, Math.ceil((mu + 4 * s2) * FS));
     for (let i = i0; i <= i1; i++) { const t = i / FS, d = (t - mu) / (t < mu ? s : s2), w = a * Math.exp(-.5 * d * d); x[i] += w * v[0]; y[i] += w * v[1]; z[i] += w * v[2]; }
   }
-  P(t, a = .14, v = V.P) { this.g(t, a, .022, .022, v); }
+  P(t, a = .14, v = V.P) { this.ps.push({ t, retro: v === V.Pret }); this.g(t, a, .022, .022, v); }
   T(r, rr, a = .3, v = V.T, qt = 1) { const q = Math.sqrt(Math.min(rr, 1.6)) * qt; this.meta.qt.push(45 + 362 * q); this.g(r + .25 * q, a, .06 * q, .045 * q, v); }
   narrow(r, rr, ta = .3) { this.meta.qrs.push(95); this.g(r - .024, .25, .008, .008, V.SEP); this.g(r, 1.25, .011, .011, V.MAIN); this.g(r + .026, .45, .01, .01, V.TERM); this.T(r, rr, ta); this.beats.push(r); }
   /* uniesienie ST (z odbiciem lustrzanym w przeciwnych odprowadzeniach) i „ostry” T */
@@ -46,7 +50,7 @@ class Sig {
   hyperk(r, rr) { this.meta.qrs.push(125); this.g(r - .026, .2, .01, .01, V.SEP); this.g(r + .004, 1.05, .016, .016, V.MAIN); this.g(r + .04, .5, .016, .016, V.TERM); this.g(r + .25, .95, .032, .03, V.T); this.beats.push(r); }
   wpw(r, rr) { this.meta.qrs.push(125); this.g(r - .04, .38, .028, .014, V.MAIN); this.narrow(r, rr); this.meta.qrs.pop(); }
   mid(r, rr) { this.meta.qrs.push(130); this.g(r - .024, .22, .009, .009, V.SEP); this.g(r, 1.15, .013, .013, V.MAIN); this.g(r + .03, .35, .012, .012, V.TERM); this.g(r + .065, .5, .02, .02, V.RSR); this.T(r + .03, rr, .22); this.beats.push(r); }
-  wide(r, rr, m = WIDE.lbbb, a = 1) { const [p, q] = m; this.meta.qrs.push(160); this.meta.qt.push(75 + 100 + 200 * Math.sqrt(Math.min(rr, 1.8)) + 125); this.g(r, 1.15 * a, .03, .03, p); this.g(r + .07, .45 * a, .03, .03, q); this.g(r + .1 + .2 * Math.sqrt(Math.min(rr, 1.8)), -.4 * a, .065, .05, p); this.beats.push(r); }
+  wide(r, rr, m = WIDE.lbbb, a = 1) { const [p, q] = m; this.foci.set(r, Object.keys(WIDE).find(k => WIDE[k] === m)); this.meta.qrs.push(160); this.meta.qt.push(75 + 100 + 200 * Math.sqrt(Math.min(rr, 1.8)) + 125); this.g(r, 1.15 * a, .03, .03, p); this.g(r + .07, .45 * a, .03, .03, q); this.g(r + .1 + .2 * Math.sqrt(Math.min(rr, 1.8)), -.4 * a, .065, .05, p); this.beats.push(r); }
   spike(t) { this.spikes.push(t); }
   fnV(f, v) { const [x, y, z] = this.c; for (let i = 0; i < N; i++) { const s = f(i / FS); x[i] += s * v[0]; y[i] += s * v[1]; z[i] += s * v[2]; } }
   fn3(f) { const [x, y, z] = this.c; for (let i = 0; i < N; i++) { const [a, b, c] = f(i / FS); x[i] += a; y[i] += b; z[i] += c; } }
@@ -76,10 +80,10 @@ class Sig {
 /* sinus: P + wąski QRS; mod(t) zwraca odstęp RR */
 const sinus = (s, { hr, pr = .16, jit = .02, mod, pa = .14, beat }) => {
   let t = rnd(-.8, -.1); if (s.meta.pr == null) s.meta.pr = Math.round(pr * 1000);
-  while (t < TOTAL + 1) { let rr = (mod ? mod(t) : 60 / hr) * (1 + jit * (Math.random() * 2 - 1)); s.P(t, pa); if (beat) beat(t + pr, rr); else s.narrow(t + pr, rr); t += rr; }
+  while (t < TOTAL + 1) { let rr = (mod ? mod(t) : 60 / hr) * (1 + jit * (rand() * 2 - 1)); s.P(t, pa); if (beat) beat(t + pr, rr); else s.narrow(t + pr, rr); t += rr; }
 };
-const withPvc = (s, hr, isPvc, coupling) => {
-  const rr = 60 / hr, m = pick(Object.values(WIDE)); let r = rnd(-.6, 0);
+const withPvc = (s, hr, isPvc, coupling, o) => {
+  const rr = 60 / hr, m = wideOf(o) || pick(Object.values(WIDE)); let r = rnd(-.6, 0);
   for (let k = 0; r < TOTAL + 1; k++, r += rr) {
     if (k > 0 && isPvc(k)) { s.wide(r - rr + coupling * rr, rr, m); s.P(r - .16); }
     else { s.P(r - .16); s.narrow(r, rr); }
@@ -91,26 +95,26 @@ const GEN = {
   sbrady: s => sinus(s, { hr: rnd(38, 54) }),
   stachy: s => sinus(s, { hr: rnd(108, 145), pr: .13 }),
   sarr: s => { const base = 60 / rnd(62, 76), per = rnd(3.5, 5); sinus(s, { jit: .01, mod: t => base * (1 + .2 * Math.sin(2 * Math.PI * t / per)) }); },
-  af: s => {
+  af: (s, o = {}) => {
     const a = rnd(.05, .09), p = [rnd(0, 6), rnd(0, 6), rnd(0, 6)];
     s.fnV(t => a * (Math.sin(2 * Math.PI * 5.3 * t + p[0]) + .7 * Math.sin(2 * Math.PI * 6.7 * t + p[1]) + .5 * Math.sin(2 * Math.PI * 8.3 * t + p[2])) * (.7 + .3 * Math.sin(2 * Math.PI * .37 * t)), V.FW);
-    const mean = 60 / rnd(85, 140); let t = rnd(-.5, 0);
+    const mean = 60 / (o.rate || rnd(85, 140)); let t = rnd(-.5, 0);
     while (t < TOTAL + 1) { const rr = Math.max(.32, mean * rnd(.55, 1.45)); s.narrow(t, rr, .22); t += rr; }
   },
   afl: (s, o = {}) => {
-    const fp = 60 / rnd(285, 315), ratio = o.ratio || pick([2, 4, 4, 3]);
+    const fp = 60 / rnd(285, 315), ratio = o.ratio || pick([2, 4, 4, 3]); s.fl = { fp, ratio };
     s.fnV(t => { const ph = ((t / fp) % 1 + 1) % 1; return ph < .72 ? .1 - .32 * (ph / .72) : -.22 + .32 * ((ph - .72) / .28); }, V.F);
     for (let k = -2; k * fp * ratio < TOTAL + 1; k++) s.narrow(k * fp * ratio + .13, fp * ratio, .12);
   },
-  svt: s => { const rr = 60 / rnd(165, 210); let t = rnd(-.3, 0); while (t < TOTAL + 1) { s.narrow(t, rr, .22); t += rr * (1 + .004 * (Math.random() * 2 - 1)); } },
+  svt: s => { const rr = 60 / rnd(165, 210); let t = rnd(-.3, 0); while (t < TOTAL + 1) { s.narrow(t, rr, .22); t += rr * (1 + .004 * (rand() * 2 - 1)); } },
   avb1: s => sinus(s, { hr: rnd(60, 85), pr: rnd(.27, .36) }),
   mob1: s => { const pp = 60 / rnd(72, 88), n = pick([4, 5]); let t = rnd(-.8, -.1); for (let k = 0; t < TOTAL + 1; k++, t += pp) { const i = k % n; s.P(t); if (i < n - 1) s.narrow(t + .16 + .19 * (1 - Math.pow(.5, i)), pp); } },
   mob2: s => { const pp = 60 / rnd(70, 90), n = pick([3, 4]); let t = rnd(-.8, -.1); for (let k = 0; t < TOTAL + 1; k++, t += pp) { s.P(t); if (k % n !== n - 1) s.mid(t + .18, pp); } },
-  avb3: s => {
-    const pp = 60 / rnd(68, 90); for (let t = rnd(-.8, 0); t < TOTAL + 1; t += pp * (1 + .01 * (Math.random() * 2 - 1))) s.P(t);
-    const vr = 60 / rnd(30, 42), m = pick([WIDE.lbbb, WIDE.rbbb]); for (let t = rnd(.2, 1.2); t < TOTAL + 1; t += vr) s.wide(t, vr, m, .9);
+  avb3: (s, o) => {
+    const pp = 60 / rnd(68, 90); for (let t = rnd(-.8, 0); t < TOTAL + 1; t += pp * (1 + .01 * (rand() * 2 - 1))) s.P(t);
+    const vr = 60 / rnd(30, 42), m = wideOf(o) || pick([WIDE.lbbb, WIDE.rbbb]); for (let t = rnd(.2, 1.2); t < TOTAL + 1; t += vr) s.wide(t, vr, m, .9);
   },
-  vt: s => { const rr = 60 / rnd(150, 200), m = pick(Object.values(WIDE)); for (let t = rnd(-.3, 0); t < TOTAL + 1; t += rr) s.wide(t, rr, m, 1.1); },
+  vt: (s, o) => { const rr = 60 / rnd(150, 200), m = wideOf(o) || pick(Object.values(WIDE)); for (let t = rnd(-.3, 0); t < TOTAL + 1; t += rr) s.wide(t, rr, m, 1.1); },
   vf: s => {
     const pts = Array.from({ length: Math.ceil(TOTAL / .6) + 3 }, () => rnd(.25, .8)), c = rnd(0, 6), c2 = rnd(0, 6), q = [rnd(0, 6), rnd(0, 6), rnd(0, 6)]; let ph = 0;
     const [x, y, z] = s.c;
@@ -122,12 +126,12 @@ const GEN = {
     }
   },
   tdp: s => {
-    const f = rnd(3.6, 4.2), tm = rnd(2.2, 3.2), c = rnd(0, 6); s.rate = Math.round(f * 60);
+    const f = rnd(3.6, 4.2), tm = rnd(2.2, 3.2), c = rnd(0, 6); s.rate = Math.round(f * 60); s.tw = { f, tm, c };
     s.fn3(t => { const th = 2 * Math.PI * t / tm + c, w = Math.sin(2 * Math.PI * f * t), a = 1.25 * Math.sign(w) * Math.pow(Math.abs(w), .8); return [a * Math.cos(th), a * Math.sin(th), .35 * a * Math.sin(.7 * th)]; });
   },
-  pvc: s => { let nx = Math.floor(rnd(2, 5)); withPvc(s, rnd(64, 84), k => { if (k === nx) { nx = k + Math.floor(rnd(3, 7)); return true; } return false; }, .6); },
-  bigem: s => withPvc(s, rnd(70, 86), k => k % 2 === 1, .56),
-  junc: s => { const rr = 60 / rnd(42, 58), m = pick(["none", "before", "after"]); for (let t = rnd(-.5, 0); t < TOTAL + 1; t += rr * (1 + .01 * (Math.random() * 2 - 1))) { if (m === "before") s.P(t - .08, .12, V.Pret); if (m === "after") s.P(t + .12, .1, V.Pret); s.narrow(t, rr); } },
+  pvc: (s, o) => { let nx = Math.floor(rnd(2, 5)); withPvc(s, rnd(64, 84), k => { if (k === nx) { nx = k + Math.floor(rnd(3, 7)); return true; } return false; }, .6, o); },
+  bigem: (s, o) => withPvc(s, rnd(70, 86), k => k % 2 === 1, .56, o),
+  junc: (s, o = {}) => { const rr = 60 / rnd(42, 58), m = o.p || pick(["none", "before", "after"]); for (let t = rnd(-.5, 0); t < TOTAL + 1; t += rr * (1 + .01 * (rand() * 2 - 1))) { if (m === "before") s.P(t - .08, .12, V.Pret); if (m === "after") s.P(t + .12, .1, V.Pret); s.narrow(t, rr); } },
   paced: (s, o = {}) => { const rr = 60 / (o.rate || pick([60, 70])); for (let t = rnd(-.5, 0); t < TOTAL + 1; t += rr) { s.spike(t - .045); s.wide(t, rr, WIDE.sup, .95); } },
   asys: s => { s.noise = .012; s.wander = .03; },
   stemi_inf: s => sinus(s, { hr: rnd(55, 85), beat: (r, rr) => { s.narrow(r, rr); s.st(r, rr, rnd(.22, .32), V.STinf); } }),
@@ -139,7 +143,7 @@ const GEN = {
   wpw: s => sinus(s, { hr: rnd(65, 90), pr: .1, beat: (r, rr) => s.wpw(r, rr) }),
   nsr_inf: s => sinus(s, { hr: rnd(118, 150), pr: .11, jit: .03, beat: (r, rr) => { s.meta.qrs.push(70); s.g(r - .018, .2, .006, .006, V.SEP); s.g(r, 1.2, .009, .009, V.INF); s.g(r + .02, .35, .008, .008, V.TERM); s.beats.push(r); s.T(r, rr, .25); } }),
   stachy_inf: s => { const base = 60 / rnd(175, 205), per = rnd(4, 7); sinus(s, { pr: .1, jit: .01, mod: t => base * (1 + .07 * Math.sin(2 * Math.PI * t / per)), beat: (r, rr) => { s.meta.qrs.push(70); s.g(r - .018, .2, .006, .006, V.SEP); s.g(r, 1.15, .009, .009, V.INF); s.g(r + .02, .35, .008, .008, V.TERM); s.beats.push(r); s.T(r, rr, .22); } }); },
-  svt_inf: s => { const rr = 60 / rnd(230, 280); for (let t = rnd(-.3, 0); t < TOTAL + 1; t += rr * (1 + .002 * (Math.random() * 2 - 1))) { s.meta.qrs.push(70); s.g(t - .018, .2, .006, .006, V.SEP); s.g(t, 1.15, .009, .009, V.INF); s.g(t + .02, .35, .008, .008, V.TERM); s.beats.push(t); s.T(t, rr, .18); } },
+  svt_inf: s => { const rr = 60 / rnd(230, 280); for (let t = rnd(-.3, 0); t < TOTAL + 1; t += rr * (1 + .002 * (rand() * 2 - 1))) { s.meta.qrs.push(70); s.g(t - .018, .2, .006, .006, V.SEP); s.g(t, 1.15, .009, .009, V.INF); s.g(t + .02, .35, .008, .008, V.TERM); s.beats.push(t); s.T(t, rr, .18); } },
   brady_neo: s => sinus(s, { hr: rnd(55, 85), pr: .11, beat: (r, rr) => { s.meta.qrs.push(70); s.g(r - .018, .2, .006, .006, V.SEP); s.g(r, 1.1, .009, .009, V.INF); s.g(r + .02, .3, .008, .008, V.TERM); s.beats.push(r); s.T(r, rr, .2); } }),
   nstemi: s => sinus(s, { hr: rnd(72, 105), beat: (r, rr) => { s.g(r - .024, .25, .008, .008, V.SEP); s.g(r, 1.25, .011, .011, V.MAIN); s.g(r + .026, .45, .01, .01, V.TERM); s.meta.qrs.push(95); s.beats.push(r);
     s.g(r + .1, -rnd(.13, .2), .04, .05, V.MAIN); s.T(r, rr, -.18); } }),
@@ -153,12 +157,13 @@ const GEN = {
 
 /* opts.pacer = {rate, capture}: stymulacja zewnętrzna; bez uchwycenia same iglice na tle rytmu */
 const build = (slug, opts = {}) => {
-  const s = new Sig();
+  const s = new Sig(); rand = opts.seed == null ? Math.random : seeded(opts.seed);
   if (opts.pacer && opts.pacer.capture) GEN.paced(s, { rate: opts.pacer.rate });
   else {
     (GEN[slug] || GEN.asys)(s, opts);
     if (opts.pacer) { const rr = 60 / opts.pacer.rate; for (let t = rnd(0, rr); t < TOTAL + 1; t += rr) s.spike(t); }
   }
+  rand = Math.random;
   return s;
 };
 const rateOf = s => {

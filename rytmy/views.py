@@ -115,7 +115,7 @@ def _rhythm_list(full=False):
 
 APP_JS = ["ekg.js", "clinical.js", "drugs.js", "syringe.js", "patient.js", "device.js", "judge.js", "quiz-core.js",
           "scenarios.js", "sim.js", "equip.js", "atlas-core.js", "compare.js", "leki.js", "flash.js", "cases.js", "capno.js", "triage.js", "path.js", "challenge.js", "train.js",
-          "basics-heart.js", "basics-body.js", "basics-leads.js", "basics.js", "app-dj.js"]
+          "basics-heart.js", "basics-body.js", "basics-leads.js", "basics-sim.js", "basics-patho.js", "basics.js", "app-dj.js"]
 SIM_JS = ["ekg.js", "clinical.js", "drugs.js", "syringe.js", "patient.js", "device.js", "judge.js", "quiz-core.js", "scenarios.js", "sim.js", "equip.js"]
 
 

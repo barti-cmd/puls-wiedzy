@@ -55,7 +55,7 @@ class PageTests(TestCase):
             for url in ("/", reverse("rytmy:ekg")):
                 html = c.get(url).content.decode()
                 self.assertIn('data-v="ekg"', html, (user, url))
-                for part in ("ekg-serce", "ekg-elektrody", "ekg-odprowadzenia", "ekg-odczyt"):
+                for part in ("ekg-serce", "ekg-elektrody", "ekg-odprowadzenia", "ekg-odczyt", "ekg-patologie"):
                     self.assertEqual(html.count(f'id="{part}"'), 1, (user, url, part))
 
     def test_offline_list_has_all_app_scripts(self):

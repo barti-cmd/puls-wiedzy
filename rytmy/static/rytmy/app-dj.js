@@ -71,11 +71,13 @@ $("aList").innerHTML = GROUPS.map((g, gi) => { const rs = RH.filter(r => r.group
 let aSlug = CFG.atlas || "nsr";
 const showAtlas = slug => {
   aSlug = slug; const r = BY[slug];
-  $("aName").textContent = r.name; $("aEn").textContent = r.name_en; $("aCrit").innerHTML = criteria(r);
+  $("aPatho").dataset.patho = slug; $("aPatho").parentNode.hidden = !(window.PATHO_SLUGS || []).includes(slug); $("aName").textContent = r.name; $("aEn").textContent = r.name_en; $("aCrit").innerHTML = criteria(r);
   document.querySelectorAll("#aList a").forEach(a => a.dataset.atlas === slug ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const old = $("aScope"), fresh = old.cloneNode(false); old.replaceWith(fresh);
   startAtlas($("v-atlas"), slug, { algoUrl });
 };
+/* z Atlasu do symulatora patologii w zakładce EKG */
+document.addEventListener("click", e => { const a = e.target.closest("[data-patho]"); if (a) { window.__patho = a.dataset.patho; if (window.PATHO) PATHO.open(a.dataset.patho); } });
 document.addEventListener("click", e => { const a = e.target.closest("[data-atlas]"); if (a) { aSlug = a.dataset.atlas; if (location.hash === "#atlas") { e.preventDefault(); showAtlas(aSlug); scrollTo({ top: 0 }); } } });
 
 const VIEWS = { quiz: "v-quiz", symulator: "v-sim", ekg: "v-ekg", atlas: "v-atlas", algorytmy: "v-algo", leki: "v-leki", fiszki: "v-flash", trening: "v-train" };
@@ -89,7 +91,7 @@ const route = () => {
   if (v === "leki" && !lekiStarted) { lekiStarted = true; startLeki($("v-leki")); startCalc($("v-leki").querySelector("[data-calc]")); if (window.startInfCalc) startInfCalc($("v-leki").querySelector("[data-inf]")); }
   if (v === "fiszki" && !flashStarted) { flashStarted = true; startFlash($("v-flash"), RH); }
   if (v === "trening" && !trainStarted) { trainStarted = true; startTrain($("v-train"), RH, judge); }
-  if (v === "ekg" && !ekgStarted) { ekgStarted = true; startBasics($("v-ekg")); }
+  if (v === "ekg" && !ekgStarted) { ekgStarted = true; startBasics($("v-ekg"), RH, GROUPS); }
   if (v === "atlas" && atlasShown !== aSlug) { atlasShown = aSlug; showAtlas(aSlug); }
   if (v === "atlas" && !window.__cmp) { window.__cmp = true; startCompare(document.querySelector("#v-atlas [data-cmp]"), RH); }
   if (h.startsWith("al-") || h.startsWith("ekg-")) { const el = $(h); if (el) el.scrollIntoView(); } else scrollTo({ top: 0 });

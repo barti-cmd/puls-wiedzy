@@ -8,6 +8,8 @@ Nauka rozpoznawania rytmów na monitorze-defibrylatorze „DS-12”:
 - trening pomiarów (częstość, PR, QRS, QT/QTc, oś) i pełnego opisu EKG, przypadek tygodnia z archiwum, ćwiczenie dnia z serią dni,
 - EKG od podstaw (bez logowania): animowana praca serca i cykl PQRST, miejsca naklejania elektrod (także V3R–V6R i V7–V9),
   12 odprowadzeń z rzutem wektora serca, papier EKG i odczyt krok po kroku,
+- symulator patologii w zakładce EKG (bez logowania): praca serca w każdym z 37 rytmów i chorób z Atlasu – fala pobudzenia, skurcz ścian,
+  zastawki, przepływ krwi, tętno i ciśnienie zsynchronizowane z zapisem, zwolnione tempo, porównanie ze zdrowym sercem i 12 odprowadzeń,
 - atlas z porównywarką dwóch rytmów (klasyczne pułapki, różnice w kryteriach),
 - symulator z 24 scenariuszami (NZK z ukrytą przyczyną 4H/4T, udar, uraz głowy, oparzenia, poród, NLS noworodka, hipotermia, sepsa, dzieci),
   zdarzeniami losowymi (wymioty, odłączona elektroda, brak tlenu, utrata dostępu, bateria, rodzina), raportem z osią czasu i drukiem do PDF,
@@ -32,7 +34,7 @@ Otwórz http://127.0.0.1:8000/
 | Adres | Co |
 |---|---|
 | `/` | Aplikacja: Quiz, Symulator, Trening, EKG, Atlas, Algorytmy, Leki, Fiszki (przełączanie zakładkami) |
-| `/ekg/` | EKG od podstaw: praca serca i PQRST, elektrody, odprowadzenia, odczyt; dla wszystkich, także niezalogowanych |
+| `/ekg/` | EKG od podstaw: praca serca i PQRST, elektrody, odprowadzenia, odczyt, symulator patologii; dla wszystkich, także niezalogowanych |
 | `/wyniki/` | Skuteczność w rytmach, aktywność z 14 dni, egzaminy; `/wyniki/csv/` – eksport do Excela |
 | `/instruktor/` | Tylko administrator. Prowadzący: gotowe zestawy zajęć, rytm, stan i parametry pacjenta, ranking kursantów na żywo, eksport sali do CSV |
 | `/ekran/` | Kursant wpisuje kod sali i imię (widoczne w rankingu) |

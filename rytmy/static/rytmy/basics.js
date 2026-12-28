@@ -12,11 +12,13 @@ const animate = (el, fn) => {
   new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; wake(); }, { rootMargin: "80px" }).observe(el);
   return wake;
 };
+/* stałe miejsce na zmieniające się zdanie: strona nie podskakuje, gdy tekst ma raz jedną, a raz dwie linijki */
+const reserve = (el, list) => { el.style.minHeight = ""; let h = 0; for (const s of new Set(list)) { el.textContent = tx(s); h = Math.max(h, Math.ceil(el.getBoundingClientRect().height)); } if (h) el.style.minHeight = h + "px"; };
 /* rysowanie zależne od szerokości kontenera */
-const fluid = (el, draw) => { let w = 0; new ResizeObserver(() => { const n = Math.round(el.clientWidth); if (n && n !== w) { w = n; draw(n); } }).observe(el); };
+const fluid = (el, draw) => { let w = 0, id = 0; new ResizeObserver(() => { const n = Math.round(el.clientWidth); if (n && n !== w) { w = n; cancelAnimationFrame(id); id = requestAnimationFrame(() => draw(w)); } }).observe(el); };   // rysowanie w następnej klatce: bez pętli ResizeObserver w Safari
 /* atrybuty wstawianych SVG tłumaczymy od razu (obserwator tłumaczeń ich nie obejmuje) */
 const tx = s => window.I18N ? I18N.tx(s) : s;
-window.BASICS = { animate, fluid, reduce, tx };
+window.BASICS = { animate, fluid, reserve, reduce, tx };
 
 /* ---------- opisy faz ---------- */
 const PH = {
@@ -47,6 +49,7 @@ const heart = root => {
   const T0 = -60, T1 = 1120, wrapC = t => { const c = B.cyc(t); return c > RR + T0 ? c - RR : c; };
 
   const draw = W => {
+    reserve(now, NOW.map(n => n[2])); nowTxt = "";
     const X = t => (t - T0) / (T1 - T0) * W, mm = X(40) - X(0), top = 26, base = Math.round(43 + mm * 10.8), ph = Math.round(base + mm * 2.6 + 26), ivH = 19, paperH = ph + ivH * 3 + 6;
     const tr = [["Skurcz przedsionków", [[60, 170, "Skurcz", "c"], [60 + RR, 170 + RR, "", "c"]]], ["Komory", [[-60, 205, "", "f"], [205, 255, "", "i"], [255, 545, "Wyrzut", "c"], [545, 625, "", "i"], [625, 205 + RR, "Napełnianie", "f"], [205 + RR, 255 + RR, "", "i"], [255 + RR, T1, "", "c"]]],
       ["Zastawki mitralna i trójdzielna", [[-60, 205, "", "o"], [625, 205 + RR, "Otwarte", "o"]]], ["Zastawki aortalna i pnia płucnego", [[255, 545, "Otwarte", "o"], [255 + RR, T1, "", "o"]]]];
@@ -100,12 +103,12 @@ ${[[205, "I ton"], [545, "II ton"], [205 + RR, ""]].map(([t, s]) => { const x = 
   /* przeciąganie kursora po zapisie */
   let drag = false, dragged = false, x0 = 0;
   const at = e => { const r = box.getBoundingClientRect(); return Math.max(T0, Math.min(T0 + RR - 1, T0 + (e.clientX - r.left) / r.width * (T1 - T0))); };
-  box.addEventListener("pointerdown", e => { drag = true; dragged = false; x0 = e.clientX; });
+  box.addEventListener("pointerdown", e => { if (e.button) return; drag = true; dragged = false; x0 = e.clientX; });
   box.addEventListener("pointermove", e => { if (!drag) return; if (!dragged && Math.abs(e.clientX - x0) > 4) { dragged = true; box.setPointerCapture(e.pointerId); play(false); } if (dragged) { time = at(e); paint(); } });
   const up = () => { drag = false; setTimeout(() => { dragged = false; }, 0); }; box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
-  box.tabIndex = 0; box.setAttribute("role", "slider"); box.setAttribute("aria-label", tx("Oś czasu. Strzałki w lewo i w prawo przesuwają kursor")); box.setAttribute("aria-valuemin", T0); box.setAttribute("aria-valuemax", T0 + RR - 1);
+  box.tabIndex = 0; box.setAttribute("role", "slider"); box.setAttribute("aria-label", tx("Oś czasu. Strzałki w lewo i w prawo przesuwają kursor")); box.setAttribute("aria-valuemin", T0); box.setAttribute("aria-valuemax", T0 + RR - 1); box.setAttribute("aria-valuenow", Math.round(time));
   box.addEventListener("keydown", e => { const d = { ArrowLeft: -10, ArrowRight: 10 }[e.key]; if (d) { e.preventDefault(); play(false); time += d; paint(); } else if (e.key === " ") { e.preventDefault(); play(!playing); } });
-  fluid(box, draw); select("P");
+  fluid(box, draw); document.fonts.ready.then(() => { if (geo) draw(geo.W); }); select("P");
   wake = animate(q(".ekg-heart"), dt => { if (playing) { time += dt * speed; paint(); } });
   play(!reduce.matches);
 };
@@ -143,5 +146,5 @@ const nav = root => {
   addEventListener("scroll", mark, { passive: true }); mark();
 };
 
-window.startBasics = root => { nav(root); heart(root); if (window.startElectrodes) startElectrodes(root); if (window.startLeads) startLeads(root); paper(root); };
+window.startBasics = (root, RH, GROUPS) => { nav(root); heart(root); if (window.startElectrodes) startElectrodes(root); if (window.startLeads) startLeads(root); paper(root); if (window.startPatho) startPatho(root, RH, GROUPS); };
 })();

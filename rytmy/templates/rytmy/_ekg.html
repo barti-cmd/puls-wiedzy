@@ -2,9 +2,9 @@
 <section class="view ekg" id="v-ekg" hidden>
   <div class="ekg-top">
     <h2>EKG od podstaw</h2>
-    <p>EKG zapisuje prąd, który uruchamia skurcz serca. Zobacz po kolei, jak pracuje serce i skąd biorą się załamki PQRST, gdzie nakleić elektrody, co widzi każde z 12 odprowadzeń i jak odczytać wydruk.</p>
+    <p>EKG zapisuje prąd, który uruchamia skurcz serca. Zobacz po kolei, jak pracuje serce i skąd biorą się załamki PQRST, gdzie nakleić elektrody, co widzi każde z 12 odprowadzeń i jak odczytać wydruk. Na końcu obejrzysz, jak serce pracuje w 37 rytmach i chorobach.</p>
   </div>
-  <nav class="al-nav ekg-nav" aria-label="Rozdziały"><a href="#ekg-serce">Praca serca i PQRST</a><a href="#ekg-elektrody">Elektrody</a><a href="#ekg-odprowadzenia">12 odprowadzeń</a><a href="#ekg-odczyt">Papier i odczyt</a></nav>
+  <nav class="al-nav ekg-nav" aria-label="Rozdziały"><a href="#ekg-serce">Praca serca i PQRST</a><a href="#ekg-elektrody">Elektrody</a><a href="#ekg-odprowadzenia">12 odprowadzeń</a><a href="#ekg-odczyt">Papier i odczyt</a><a href="#ekg-patologie">Symulator patologii</a></nav>
 
   <!-- 1. praca serca -->
   <section class="al" id="ekg-serce">
@@ -57,6 +57,7 @@
       </div>
     </div>
     <p class="tip">Prawidłowy zapis EKG mówi, że impuls idzie dobrą drogą. Nie mówi, czy serce skutecznie pompuje krew. W PEA na ekranie widać zespoły QRS, a tętna nie ma, dlatego zawsze oceniaj pacjenta, nie tylko monitor.</p>
+    <div class="actions ekg-next"><a class="btn alt" href="#ekg-patologie">Zobacz, jak pracuje chore serce</a></div>
   </section>
 
   <!-- 2. elektrody -->
@@ -183,6 +184,52 @@
       <li><b>Wniosek</b><span>Porównaj z poprzednim EKG i z tym, co mówi pacjent.</span></li>
     </ol>
     <div class="actions ekg-next"><a class="btn" href="#trening">Ćwicz pomiary</a><a class="btn alt" href="#atlas">Zobacz rytmy w atlasie</a><a class="btn alt" href="#quiz">Sprawdź się w quizie</a></div>
+  </section>
+
+  <!-- 5. serce w chorobie -->
+  <section class="al" id="ekg-patologie">
+    <h2>Serce w chorobie: symulator patologii</h2>
+    <p class="ekg-lead">Wybierz rytm lub chorobę z Atlasu i zobacz, co dzieje się w sercu: którędy biegnie prąd, jak kurczą się ściany, jak płynie krew i jaki zapis z tego powstaje. Zapis tworzy ten sam generator co w Atlasie, a serce porusza się dokładnie w jego rytmie.</p>
+    <div class="ps-pick">
+      <div class="ps-groups" role="group" aria-label="Grupy rytmów" data-ps-groups></div>
+      <div class="ekg-chips ps-chips" role="group" aria-label="Rytmy i choroby" data-ps-chips></div>
+      <label class="ps-sel"><span>Rytm lub choroba</span><select data-ps-select></select></label>
+    </div>
+    <div class="ps-head">
+      <div><h3 data-ps-name></h3><p class="mut" data-ps-en lang="en"></p></div>
+      <span class="ps-badge" data-ps-badge></span>
+      <div class="ps-step"><button type="button" class="btn-ghost" data-ps-prev>←</button><button type="button" class="btn-ghost" data-ps-next>→</button></div>
+    </div>
+    <div class="seg ps-var" role="group" aria-label="Odmiana" data-ps-var hidden></div>
+    <div class="ekg-play" role="group" aria-label="Odtwarzanie symulacji">
+      <button type="button" class="btn" data-ps-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.5-7.500z" data-ps-i1 /><path d="M7 5h4v14H7zM14 5h4v14h-4z" data-ps-i2 hidden /></svg><span data-ps-playtxt>Odtwórz</span></button>
+      <div class="seg" role="group" aria-label="Tempo"><button type="button" data-ps-speed="0.08" aria-pressed="false">Bardzo wolno</button><button type="button" data-ps-speed="0.25" aria-pressed="false">Wolno</button><button type="button" data-ps-speed="1" aria-pressed="true">Jak w życiu</button></div>
+      <p class="ekg-now" data-ps-now></p>
+    </div>
+    <div class="ps-main">
+      <div class="ps-left">
+        <div class="ps-hearts">
+          <figure class="ekg-fig"><div data-ps-heart></div><figcaption class="ps-cap" data-ps-cap1></figcaption></figure>
+          <figure class="ekg-fig" hidden><div data-ps-heart2></div><figcaption class="ps-cap" data-ps-cap2></figcaption></figure>
+        </div>
+        <div class="ekg-tools">
+          <div class="seg" role="group" aria-label="Podpisy na rysunku"><button type="button" data-ps-lab="co" aria-pressed="true">Zmiany</button><button type="button" data-ps-lab="anat" aria-pressed="false">Budowa</button><button type="button" data-ps-lab="sys" aria-pressed="false">Układ przewodzący</button><button type="button" data-ps-lab="" aria-pressed="false">Bez podpisów</button></div>
+          <span class="ekg-chk"><label class="chk"><input type="checkbox" data-ps-cmp> Porównaj ze zdrowym sercem</label><label class="chk"><input type="checkbox" data-ps-blood checked> Krew</label><label class="chk"><input type="checkbox" data-ps-vec> Wektor elektryczny</label></span>
+        </div>
+      </div>
+      <div class="ps-right">
+        <div class="ps-strip" data-ps-strip></div>
+        <dl class="ps-num" data-ps-num></dl>
+      </div>
+    </div>
+    <div class="ps-text" data-ps-text aria-live="polite"></div>
+    <div>
+      <h3>Ten sam rytm w 12 odprowadzeniach</h3>
+      <p class="mut ps-hint">Wybierz odprowadzenie, a pojawi się na pasku obok serca. <span data-ps-ghost hidden>Jasna linia w tle to zapis zdrowego serca.</span></p>
+    </div>
+    <div class="ekg-grid12 ps-12" data-ps-12></div>
+    <p class="note">Żółty kolor to pobudzony mięsień. „Drabinka” pod zapisem pokazuje drogę impulsu z przedsionków przez węzeł AV do komór, a czerwona kreska miejsce, w którym się zatrzymał. Ruch serca, ciśnienie i przepływ krwi pochodzą z uproszczonego modelu i służą do nauki, nie do oceny pacjenta. Przy bardzo szybkich rytmach fala jest w naturalnym tempie przygaszona, żeby obraz nie migotał.</p>
+    <div class="actions ekg-next"><a class="btn" href="#atlas" data-ps-atlas data-atlas="af">Kryteria i postępowanie w Atlasie</a><a class="btn alt" href="#quiz">Sprawdź się w quizie</a></div>
   </section>
 </section>
 {% endverbatim %}

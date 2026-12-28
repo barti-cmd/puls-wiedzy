@@ -100,14 +100,14 @@ const CHORD = { tri: [[200, 357, "rv"], [201, 357, "rv"]], mit: [[306, 341, "lv"
 const ROUTE = {
   r1: [[117, 4, 10], [118, 90, 9], [130, 206, 34], [163, 276, 15], [196, 344, 26], [218, 262, 9], [238, 190, 11], [274, 144, 10], [404, 111, 8]],
   r2: [[92, 450, 10], [92, 350, 9], [128, 232, 34], [163, 276, 15], [206, 352, 26], [218, 262, 9], [238, 190, 11], [274, 144, 10], [404, 111, 8]],
-  l1: [[440, 160, 6], [392, 168, 6], [324, 188, 24], [326, 244, 15], [326, 326, 26], [274, 268, 9], [250, 212, 10], [205, 118, 11], [211, 6, 4]],
+  l1: [[440, 160, 6], [392, 168, 6], [324, 188, 24], [326, 244, 15], [326, 326, 26], [274, 268, 9], [250, 212, 10], [211, 104, 7], [214, 6, 3]],
   l2: [[440, 200, 6], [392, 198, 6], [322, 196, 24], [326, 244, 15], [330, 340, 26], [274, 268, 9], [250, 212, 10], [205, 118, 11], [247, 1, 4]],
 };
 const crom = (p, s) => { const n = p.length - 1, i = Math.min(n - 1, Math.floor(s)), u = s - i, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(n, i + 2)]; return [0, 1, 2].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u)); };
 const drops = (() => { let q = 7; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; const mk = r => Array.from({ length: 15 }, (_, i) => ({ r: r[i % 2], lat: rnd() * 2 - 1, lon: rnd() * 2 - 1, lag: ((i * 7) % 15 + rnd()) / 15, kick: i % 5 === 4 })); return { r: mk(["r1", "r2"]), l: mk(["l1", "l2"]) }; })();
 /* pozycja kropli na drodze (0–8) po czasie od wejścia; krople przechodzą zastawki tylko wtedy, gdy są otwarte */
 const journey = (ms, p) => {
-  const L = p.lag * 60, far = 5.75 + 1.5 * p.lag;
+  const L = p.lag * 60, far = 5.6 + 1.25 * p.lag;
   if (ms < 375) return 2 * Math.pow(ramp(ms, 0, 375), .8);                      // żyła -> przedsionek (skurcz komór)
   const t = ms + 250;                                                            // czas w cyklu startowym (P = 0)
   const go = p.kick ? ramp(t, RR + 62, RR + 150 + L * .3) : ramp(t, 628, 690 + L);
@@ -117,17 +117,17 @@ const journey = (ms, p) => {
 };
 const LIFE = 2 * RR + 160;
 
-const svgns = "http://www.w3.org/2000/svg";
 let uid = 0;
-window.HEART = {
-  mount(el) {
-    const id = "h" + (++uid), P = Object.fromEntries(Object.entries(S).map(([k, [d, r]]) => [k, compile(d, r)]));
+const tx = s => window.I18N ? I18N.tx(s) : s;
+/* rysunek serca: definicje, warstwa dolna (mięsień i jamy) i górna (zastawki, krew, układ przewodzący).
+   act = false pomija gradientową falę pobudzenia (symulator patologii rysuje własną między warstwami) */
+const art = (id, act = true) => {
     const tube = (n, w, c) => `<path data-p="${n}" class="hb-t ${c}-o" stroke-width="${w + 4}"/><path data-p="${n}" class="hb-t ${c}" stroke-width="${w}"/><path data-p="${n}" class="hb-t hb-shine" stroke-width="${(w * .3).toFixed(1)}"/>`;
     const pipe = (d, w, c) => `<path d="${d}" class="hb-t ${c}-o" stroke-width="${w + 4}"/><path d="${d}" class="hb-t ${c}" stroke-width="${w}"/>`;
     const cap = (x, y, rx, ry, a, c) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" class="hb-cap ${c}"/>`;
     const con = (n, c = "") => `<path data-p="${n}" class="hb-con ${c}"/><path data-p="${n}" data-i="${n}" class="hb-imp ${c}" pathLength="100"/>`;
-    el.innerHTML = `<svg class="hb-svg" viewBox="-42 -8 524 498" role="img" aria-label="${window.I18N ? I18N.tx("Przekrój serca: przedsionki, komory, zastawki i układ przewodzący") : "Przekrój serca: przedsionki, komory, zastawki i układ przewodzący"}">
-<defs>
+    const wave = (n, g, k) => act ? `<path data-p="${n}" fill="url(#${id}${g})" data-act="${k}"/>` : "";
+    return { defs: `<defs>
 <radialGradient id="${id}ra" gradientUnits="userSpaceOnUse" cx="127" cy="152" r="1"><stop offset="0" class="hb-g1"/><stop offset=".86" class="hb-g1"/><stop offset=".95" class="hb-g2"/><stop offset="1" class="hb-g0"/></radialGradient>
 <radialGradient id="${id}ve" gradientUnits="userSpaceOnUse" cx="272" cy="352" r="1"><stop offset="0" class="hb-g1"/><stop offset=".8" class="hb-g1"/><stop offset=".94" class="hb-g2"/><stop offset="1" class="hb-g0"/></radialGradient>
 <radialGradient id="${id}rp" gradientUnits="userSpaceOnUse" cx="356" cy="492" r="300"><stop offset="0" class="hb-g0"/><stop offset="0" class="hb-g0" data-s0/><stop offset="0" class="hb-g1" data-s1/><stop offset="1" class="hb-g1"/></radialGradient>
@@ -138,18 +138,16 @@ window.HEART = {
 <linearGradient id="${id}f2" gradientUnits="userSpaceOnUse" x1="0" y1="296" x2="0" y2="256"><stop offset="0" class="hb-f1"/><stop offset="1" class="hb-f0"/></linearGradient>
 <linearGradient id="${id}f3" gradientUnits="userSpaceOnUse" x1="374" y1="0" x2="344" y2="0"><stop offset="0" class="hb-f3"/><stop offset="1" class="hb-f2"/></linearGradient>
 <filter id="${id}gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter>
-</defs>
-<g class="hb-back">${pipe("M4 180 H92", 17, "hb-ve")}${pipe("M10 210 H92", 17, "hb-ve")}${cap(4, 180, 3.5, 8.5, 0, "hb-ve")}${cap(10, 210, 3.5, 8.5, 0, "hb-ve")}${pipe("M276 142 C210 128 124 128 22 144", 27, "hb-pa")}${cap(22, 144, 5, 13.5, -8, "hb-pa")}</g>
+</defs>`, low: `<g class="hb-back">${pipe("M4 180 H92", 17, "hb-ve")}${pipe("M10 210 H92", 17, "hb-ve")}${cap(4, 180, 3.5, 8.5, 0, "hb-ve")}${cap(10, 210, 3.5, 8.5, 0, "hb-ve")}${pipe("M276 142 C210 128 124 128 22 144", 27, "hb-pa")}${cap(22, 144, 5, 13.5, -8, "hb-pa")}</g>
 <path data-p="fill" fill="url(#${id}m)"/><g>${pipe("M222 70 L211 10", 14, "hb-ao")}${pipe("M248 52 L247 4", 13, "hb-ao")}${pipe("M280 58 L291 8", 13, "hb-ao")}${cap(211, 10, 7, 3, -9, "hb-ao")}${cap(247, 4, 6.5, 3, 0, "hb-ao")}${cap(291, 8, 6.5, 3, 11, "hb-ao")}${tube("aorta", 38, "hb-ao")}<path d="M224 68 L216 28 M248 56 L247.5 22 M278 62 L286 28" class="hb-t hb-ao" stroke-width="13.5"/></g>
 <g>${pipe("M362 170 L436 158", 17, "hb-ve")}${pipe("M362 198 L438 200", 17, "hb-ve")}${cap(436, 158, 3.5, 8.5, -9, "hb-ve")}${cap(438, 200, 3.5, 8.5, 2, "hb-ve")}</g>
-<path data-p="la" class="hb-mus" fill="url(#${id}m)"/><path data-p="la" fill="url(#${id}ra)" data-act="a"/><path data-p="laIn" class="hb-lum r" fill="url(#${id}r)"/>
+<path data-p="la" class="hb-mus" fill="url(#${id}m)"/>${wave("la", "ra", "a")}<path data-p="laIn" class="hb-lum r" fill="url(#${id}r)"/>
 <path d="M342 173.5 L380 167 M342 198 L382 198.5" fill="none" stroke="url(#${id}f3)" stroke-width="16"/>
 ${pipe("M92 286 V452", 32, "hb-vc")}${cap(92, 452, 16, 5, 0, "hb-vc")}${pipe("M117 2 V150", 34, "hb-vc")}${cap(117, 2, 17, 5, 0, "hb-vc")}
-<path data-p="ra" class="hb-mus" fill="url(#${id}m)"/><path data-p="ra" fill="url(#${id}ra)" data-act="a"/><path data-p="raIn" class="hb-lum b" fill="url(#${id}b)"/>
+<path data-p="ra" class="hb-mus" fill="url(#${id}m)"/>${wave("ra", "ra", "a")}<path data-p="raIn" class="hb-lum b" fill="url(#${id}b)"/>
 <rect x="100.5" y="116" width="33" height="70" fill="url(#${id}f1)"/><rect x="76.5" y="256" width="31" height="72" fill="url(#${id}f2)"/>
-<path data-p="mus" class="hb-mus" fill="url(#${id}m)"/><path data-p="mus" fill="url(#${id}ve)" data-act="v"/>
-<path data-p="rv" class="hb-lum b" fill="url(#${id}b)"/><path data-p="lv" class="hb-lum r" fill="url(#${id}r)"/>
-<g class="hb-pap"><path data-p="papR"/><path data-p="papL1"/><path data-p="papL2"/></g>
+<path data-p="mus" class="hb-mus" fill="url(#${id}m)"/>${wave("mus", "ve", "v")}
+<path data-p="rv" class="hb-lum b" fill="url(#${id}b)"/><path data-p="lv" class="hb-lum r" fill="url(#${id}r)"/>`, top: `<g class="hb-pap"><path data-p="papR"/><path data-p="papL1"/><path data-p="papL2"/></g>
 <path class="hb-chord" data-ch/>
 <g data-v="aor"><path class="hb-valve o"/><path class="hb-valve"/></g>
 ${tube("trunk", 34, "hb-pa")}${cap(412, 110, 5, 17, -6, "hb-pa")}
@@ -160,8 +158,30 @@ ${tube("trunk", 34, "hb-pa")}${cap(412, 110, 5, 17, -6, "hb-pa")}
 <circle data-glow="sa" cx="127" cy="152" r="13" class="hb-glow" filter="url(#${id}gl)"/><ellipse cx="127" cy="152" rx="6" ry="8.5" transform="rotate(-20 127 152)" class="hb-node"/>
 <g data-av><circle data-glow="av" cx="199" cy="249" r="13" class="hb-glow" filter="url(#${id}gl)"/><circle cx="199" cy="249" r="6.5" class="hb-node"/></g></g>
 <g class="hb-vec" data-vec hidden><path class="o"/><path class="i"/></g>
-<g class="hb-labels" data-lab></g>
-</svg>`;
+<g class="hb-labels" data-lab></g>` };
+};
+/* podpisy: [tekst, x, y pierwszej linii, kotwica, punkt wskazywany x, y]; dłuższe dzielą się na linie (po przetłumaczeniu) */
+const LAB = {
+  anat: [["prawy przedsionek", 132, 206, "in"], ["lewy przedsionek", 322, 186, "in"], ["prawa komora", 172, 336, "in"], ["lewa komora", 330, 306, "in"],
+    ["żyła główna górna", 78, 28, "end", 106, 36], ["aorta", 344, 56, "start", 312, 74], ["pień płucny", 388, 84, "start", 366, 106], ["żyły płucne", 400, 232, "start", 418, 210], ["żyła główna dolna", 54, 420, "end", 80, 428],
+    ["zastawka trójdzielna", 36, 336, "end", 122, 305], ["zastawka mitralna", 414, 266, "start", 358, 238], ["przegroda", 214, 482, "middle", 262, 366]],
+  sys: [["węzeł zatokowy", 30, 104, "end", 120, 149], ["pęczek Bachmanna", 344, 60, "start", 246, 146], ["węzeł AV", 24, 330, "end", 193, 253], ["pęczek Hisa", 420, 246, "start", 226, 266], ["prawa odnoga", 56, 392, "end", 256, 358], ["lewa odnoga", 424, 300, "start", 260, 330], ["włókna Purkinjego", 404, 462, "start", 352, 408]],
+};
+const ONE = ["aorta", "pień płucny", "żyły płucne", "przegroda", "pęczek Bachmanna", "węzeł AV"];
+const split = s => { const w = s.split(" "); if (w.length < 2) return [s]; let b = null; for (let i = 1; i < w.length; i++) { const p = [w.slice(0, i).join(" "), w.slice(i).join(" ")], d = Math.abs(p[0].length - p[1].length); if (!b || d < b.d) b = { p, d }; } return b.p; };
+const labelSVG = list => list.map(([s, x, y, an, px, py]) => {
+  const t0 = tx(s), wide = a => an === "start" && a.some(q => x + q.length * 6.6 > 478);   // prawa krawędź rysunku: 482
+  let ls = ONE.includes(s) && !wide([t0]) ? [t0] : split(t0);
+  if (wide(ls)) ls = t0.split(" ");
+  if (ONE.includes(s) && an === "start" && py > y) y -= 15 * (ls.length - 1);   // podpis nad naczyniem rośnie w górę
+  const yl = py < y ? y : y + 15 * (ls.length - 1), inn = an === "in", t = ls.map((q, i) => `<text x="${x}" y="${y + 15 * i}" text-anchor="${inn ? "middle" : an}"${inn ? ' class="in"' : ""}>${q}</text>`).join("");
+  const d = `M${an === "end" ? x + 4 : an === "start" ? x - 4 : x} ${an === "middle" ? y - 13 : yl - 4}L${px} ${py}`;
+  return (inn ? "" : `<path class="o" d="${d}"/><path d="${d}"/><circle cx="${px}" cy="${py}" r="2.4"/>`) + t; }).join("");
+window.HEART = {
+  geo: { S, HINGE, CHORD, ROUTE, SEPT, AVY, field, nearSept, crom, drops, art, labelSVG, LAB },
+  mount(el) {
+    const id = "h" + (++uid), P = Object.fromEntries(Object.entries(S).map(([k, [d, r]]) => [k, compile(d, r)])), A = art(id);
+    el.innerHTML = `<svg class="hb-svg" viewBox="-42 -8 524 498" role="img" aria-label="${tx("Przekrój serca: przedsionki, komory, zastawki i układ przewodzący")}">${A.defs}${A.low}${A.top}</svg>`;
     const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
     const paths = qa("[data-p]").map(n => [n, n.dataset.p]), gA = q(`#${id}ra`), gV = q(`#${id}ve`), gR = q(`#${id}rp`), actA = qa('[data-act="a"]'), actV = q('[data-act="v"]');
     const valves = Object.entries(HINGE).map(([k, ls]) => { const mv = (x, y, r = "base") => { const f = field(x, y, r); return (a, v) => [x + f[0] * a + f[2] * v, y + f[1] * a + f[3] * v]; };
@@ -202,27 +222,8 @@ ${tube("trunk", 34, "hb-pa")}${cap(412, 110, 5, 17, -6, "hb-pa")}
       if (showVec) { const V = vec(t), L = Math.hypot(V[0], V[1]), at = t < 130, k = at ? 300 : t > 300 ? 230 : 92, x0 = at ? 206 : 268, y0 = at ? 206 : 318, x1 = x0 + V[0] * k, y1 = y0 + V[1] * k, len = L * k;
         if (len < 7) vecG.setAttribute("hidden", ""); else { vecG.removeAttribute("hidden"); const ux = V[0] / L, uy = V[1] / L, h = Math.min(15, len * .5), w = h * .55, bx = x1 - ux * h, by = y1 - uy * h, d = `M${f1(x0)} ${f1(y0)}L${f1(bx)} ${f1(by)}M${f1(x1)} ${f1(y1)}L${f1(bx - uy * w)} ${f1(by + ux * w)}L${f1(bx + uy * w)} ${f1(by - ux * w)}Z`; [...vecG.children].forEach(n => n.setAttribute("d", d)); } }
     };
-    /* podpisy: [tekst, x, y pierwszej linii, kotwica, punkt wskazywany x, y]; dłuższe dzielą się na dwie linie (po przetłumaczeniu) */
-    const LAB = {
-      anat: [["prawy przedsionek", 132, 206, "in"], ["lewy przedsionek", 322, 186, "in"], ["prawa komora", 172, 336, "in"], ["lewa komora", 330, 306, "in"],
-        ["żyła główna górna", 78, 28, "end", 106, 36], ["aorta", 344, 56, "start", 312, 74], ["pień płucny", 388, 84, "start", 366, 106], ["żyły płucne", 400, 232, "start", 418, 210], ["żyła główna dolna", 54, 420, "end", 80, 428],
-        ["zastawka trójdzielna", 36, 336, "end", 122, 305], ["zastawka mitralna", 414, 266, "start", 358, 238], ["przegroda", 214, 482, "middle", 262, 366]],
-      sys: [["węzeł zatokowy", 30, 104, "end", 120, 149], ["pęczek Bachmanna", 344, 60, "start", 246, 146], ["węzeł AV", 24, 330, "end", 193, 253], ["pęczek Hisa", 420, 246, "start", 226, 266], ["prawa odnoga", 56, 392, "end", 256, 358], ["lewa odnoga", 424, 300, "start", 260, 330], ["włókna Purkinjego", 404, 462, "start", 352, 408]],
-    };
-    const ONE = ["aorta", "pień płucny", "żyły płucne", "przegroda", "pęczek Bachmanna", "węzeł AV"];
-    const split = s => { const w = s.split(" "); if (w.length < 2) return [s]; let b = null; for (let i = 1; i < w.length; i++) { const p = [w.slice(0, i).join(" "), w.slice(i).join(" ")], d = Math.abs(p[0].length - p[1].length); if (!b || d < b.d) b = { p, d }; } return b.p; };
     let mode = "";
-    const labels = m => {
-      if (m != null) mode = m; const T = window.I18N ? I18N.tx : s => s;
-      lab.innerHTML = (LAB[mode] || []).map(([s, x, y, an, px, py]) => {
-        const t0 = T(s), wide = a => an === "start" && a.some(q => x + q.length * 6.6 > 478);   // prawa krawędź rysunku: 482
-        let ls = ONE.includes(s) && !wide([t0]) ? [t0] : split(t0);
-        if (wide(ls)) ls = t0.split(" ");
-        if (ONE.includes(s) && an === "start" && py > y) y -= 15 * (ls.length - 1);   // podpis nad naczyniem rośnie w górę
-        const yl = py < y ? y : y + 15 * (ls.length - 1), inn = an === "in", t = ls.map((q, i) => `<text x="${x}" y="${y + 15 * i}" text-anchor="${inn ? "middle" : an}"${inn ? ' class="in"' : ""}>${q}</text>`).join("");
-        const d = `M${an === "end" ? x + 4 : an === "start" ? x - 4 : x} ${an === "middle" ? y - 13 : yl - 4}L${px} ${py}`;
-        return (inn ? "" : `<path class="o" d="${d}"/><path d="${d}"/><circle cx="${px}" cy="${py}" r="2.4"/>`) + t; }).join("");
-    };
+    const labels = m => { if (m != null) mode = m; lab.innerHTML = labelSVG(LAB[mode] || []); };
     if (!window.I18N) document.addEventListener("DOMContentLoaded", () => labels());
     return { set, labels, vector(on) { showVec = on; if (!on) vecG.setAttribute("hidden", ""); }, blood(on) { dR.style.display = dL.style.display = on ? "" : "none"; } };
   },
