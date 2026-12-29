@@ -78,13 +78,15 @@ const showAtlas = slug => {
 };
 /* z Atlasu do symulatora patologii w zakładce EKG */
 document.addEventListener("click", e => { const a = e.target.closest("[data-patho]"); if (a) { window.__patho = a.dataset.patho; if (window.PATHO) PATHO.open(a.dataset.patho); } });
+/* z dowolnego miejsca do symulatora stanów w zakładce Fizjologia */
+document.addEventListener("click", e => { const a = e.target.closest("[data-physio]"); if (a) { window.__physio = a.dataset.physio; if (window.PHYSIO_SIM) PHYSIO_SIM.open(a.dataset.physio); } });
 document.addEventListener("click", e => { const a = e.target.closest("[data-atlas]"); if (a) { aSlug = a.dataset.atlas; if (location.hash === "#atlas") { e.preventDefault(); showAtlas(aSlug); scrollTo({ top: 0 }); } } });
 
-const VIEWS = { quiz: "v-quiz", symulator: "v-sim", ekg: "v-ekg", atlas: "v-atlas", algorytmy: "v-algo", leki: "v-leki", fiszki: "v-flash", trening: "v-train" };
-let flashStarted = false, lekiStarted = false, trainStarted = false, ekgStarted = false, atlasShown = null;
+const VIEWS = { quiz: "v-quiz", symulator: "v-sim", ekg: "v-ekg", fizjologia: "v-fiz", atlas: "v-atlas", algorytmy: "v-algo", leki: "v-leki", fiszki: "v-flash", trening: "v-train" };
+let flashStarted = false, lekiStarted = false, trainStarted = false, ekgStarted = false, fizStarted = false, atlasShown = null;
 const route = () => {
   /* bez sieci pod każdym adresem jest kopia strony głównej, więc widok wynika wtedy z adresu, np. /ekg/ */
-  const seg = location.pathname.split("/")[1], h = location.hash.slice(1) || (VIEWS[seg] ? seg : CFG.start) || "quiz"; const v = h.startsWith("al-") ? "algorytmy" : h.startsWith("ekg-") ? "ekg" : (VIEWS[h] ? h : "quiz");
+  const seg = location.pathname.split("/")[1], h = location.hash.slice(1) || (VIEWS[seg] ? seg : CFG.start) || "quiz"; const v = h.startsWith("al-") ? "algorytmy" : h.startsWith("ekg-") ? "ekg" : h.startsWith("fz-") ? "fizjologia" : (VIEWS[h] ? h : "quiz");
   Object.entries(VIEWS).forEach(([k, id]) => $(id).hidden = k !== v);
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (v === "symulator") startSimOnce();
@@ -92,9 +94,10 @@ const route = () => {
   if (v === "fiszki" && !flashStarted) { flashStarted = true; startFlash($("v-flash"), RH); }
   if (v === "trening" && !trainStarted) { trainStarted = true; startTrain($("v-train"), RH, judge); }
   if (v === "ekg" && !ekgStarted) { ekgStarted = true; startBasics($("v-ekg"), RH, GROUPS); }
+  if (v === "fizjologia" && !fizStarted) { fizStarted = true; startPhysio($("v-fiz")); }
   if (v === "atlas" && atlasShown !== aSlug) { atlasShown = aSlug; showAtlas(aSlug); }
   if (v === "atlas" && !window.__cmp) { window.__cmp = true; startCompare(document.querySelector("#v-atlas [data-cmp]"), RH); }
-  if (h.startsWith("al-") || h.startsWith("ekg-")) { const el = $(h); if (el) el.scrollIntoView(); } else scrollTo({ top: 0 });
+  if (h.startsWith("al-") || h.startsWith("ekg-") || h.startsWith("fz-")) { const el = $(h); if (el) el.scrollIntoView(); } else scrollTo({ top: 0 });
 };
 addEventListener("hashchange", route); route();
 

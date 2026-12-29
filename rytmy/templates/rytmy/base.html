@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="{% url 'rytmy:quiz' %}" aria-label="Puls Wiedzy – start"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path pathLength="1" d="M2 18h6.5l2.5-5 3.5 11 4-19 3.5 13H30"/></svg></span><span><span class="wm"><b>puls</b><span>wiedzy</span><i>.pl</i></span><span class="label tag">EKG · ALS · leki · symulator</span></span></a>
     {% url 'rytmy:quiz' as home %}
-    <nav class="tabs" aria-label="Widok"><a href="{{ home }}#quiz" data-v="quiz" data-ic="quiz">Quiz</a><a href="{{ home }}#symulator" data-v="symulator" data-ic="sim">Symulator</a><a href="{{ home }}#trening" data-v="trening" data-ic="ruler">Trening</a><a href="{{ home }}#ekg" data-v="ekg" data-ic="ekg">EKG</a><a href="{{ home }}#atlas" data-v="atlas" data-ic="atlas">Atlas</a><a href="{{ home }}#algorytmy" data-v="algorytmy" data-ic="algo">Algorytmy</a><a href="{{ home }}#leki" data-v="leki" data-ic="leki">Leki</a><a href="{{ home }}#fiszki" data-v="fiszki" data-ic="flash">Fiszki</a></nav>
+    <nav class="tabs" aria-label="Widok"><a href="{{ home }}#quiz" data-v="quiz" data-ic="quiz">Quiz</a><a href="{{ home }}#symulator" data-v="symulator" data-ic="sim">Symulator</a><a href="{{ home }}#trening" data-v="trening" data-ic="ruler">Trening</a><a href="{{ home }}#ekg" data-v="ekg" data-ic="ekg">EKG</a><a href="{{ home }}#fizjologia" data-v="fizjologia" data-ic="fiz">Fizjologia</a><a href="{{ home }}#atlas" data-v="atlas" data-ic="atlas">Atlas</a><a href="{{ home }}#algorytmy" data-v="algorytmy" data-ic="algo">Algorytmy</a><a href="{{ home }}#leki" data-v="leki" data-ic="leki">Leki</a><a href="{{ home }}#fiszki" data-v="fiszki" data-ic="flash">Fiszki</a></nav>
     <details class="u-menu">
       <summary aria-label="Konto i wyniki" title="{% if user.is_superuser %}Konto, wyniki, tryb instruktora{% else %}Konto i wyniki{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
       <div class="u-pop">
@@ -49,9 +49,9 @@
   <p class="note" style="margin-top:18px">Zapisy są generowane komputerowo i uproszczone. Strona służy do nauki, nie do oceny prawdziwych badań ani podejmowania decyzji klinicznych.</p>
   <footer class="pw-foot"><span><b>Puls Wiedzy</b> · pulswiedzy.pl</span><span>Nauka EKG, ALS i ratownictwa</span><span class="pw-author">Autor: Bartłomiej Miłak</span></footer>
 </main>
-{% block scripts %}{% endblock %}
 <script src="{% static 'rytmy/en-dict.js' %}"></script>
 <script src="{% static 'rytmy/i18n.js' %}"></script>
+{% block scripts %}{% endblock %}
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("{% url 'rytmy:sw' %}", { scope: "/" }).catch(() => {}));</script>
 </body>
 </html>

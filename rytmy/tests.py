@@ -1,4 +1,5 @@
 import json
+import pathlib
 
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
@@ -33,7 +34,7 @@ class MatchingTests(TestCase):
 
 class PageTests(TestCase):
     def test_pages(self):
-        for name, args in [("quiz", None), ("atlas", None), ("rytm", ["vf"]), ("sim", None), ("ekg", None), ("algorytmy", None), ("leki", None),
+        for name, args in [("quiz", None), ("atlas", None), ("rytm", ["vf"]), ("sim", None), ("ekg", None), ("fizjologia", None), ("algorytmy", None), ("leki", None),
                            ("fiszki", None), ("trening", None), ("wyniki", None), ("wyniki_csv", None), ("dolacz", None), ("login", None), ("signup", None), ("offline", None)]:
             r = self.client.get(reverse("rytmy:" + name, args=args))
             self.assertEqual(r.status_code, 200, name)
@@ -43,7 +44,7 @@ class PageTests(TestCase):
 
     def test_app_page_has_all_views(self):
         html = self.client.get("/").content.decode()
-        for v in ["v-quiz", "v-sim", "v-ekg", "v-atlas", "v-algo", "v-leki", "v-flash", "v-train", "data-daily", "data-calc", "data-s-mcr", "app-dj.js", 'id="app-cfg"']:
+        for v in ["v-quiz", "v-sim", "v-ekg", "v-fiz", "v-atlas", "v-algo", "v-leki", "v-flash", "v-train", "data-daily", "data-calc", "data-s-mcr", "app-dj.js", "physio.js", 'id="app-cfg"']:
             self.assertIn(v, html)
 
     def test_ekg_tab_for_everyone(self):
@@ -58,12 +59,101 @@ class PageTests(TestCase):
                 for part in ("ekg-serce", "ekg-elektrody", "ekg-odprowadzenia", "ekg-odczyt", "ekg-patologie"):
                     self.assertEqual(html.count(f'id="{part}"'), 1, (user, url, part))
 
+    def test_physiology_tab_for_everyone(self):
+        """„Fizjologia człowieka”: zakładka, rozdziały i symulator dla każdego rodzaju konta."""
+        for user in (None, User.objects.create_user("zwykly2", password="x"), User.objects.create_superuser("admin2", password="x")):
+            c = Client()
+            if user:
+                c.force_login(user)
+            for url in ("/", reverse("rytmy:fizjologia")):
+                html = c.get(url).content.decode()
+                self.assertIn('data-v="fizjologia"', html, (user, url))
+                for part in ("fz-krazenie", "fz-oddychanie", "fz-tlen", "fz-regulacja", "fz-symulator"):
+                    self.assertEqual(html.count(f'id="{part}"'), 1, (user, url, part))
+                for hook in ("data-fz-body", "data-fz-strip", "data-fz-num", "data-fz-curve", "data-fz-vent"):
+                    self.assertIn(hook, html, (user, url, hook))
+
     def test_offline_list_has_all_app_scripts(self):
         from .views import APP_JS
         sw = b"".join(self.client.get("/sw.js").streaming_content).decode()
         for name in APP_JS:
             self.assertIn(f'"/static/rytmy/{name}"', sw)
         self.assertIn('"/ekg/"', sw)
+        self.assertIn('"/fizjologia/"', sw)
+
+    def test_english_dictionary_covers_physiology_tab(self):
+        """Każdy napis z szablonu zakładki „Fizjologia człowieka” ma odpowiednik w słowniku angielskim."""
+        import re
+        from django.conf import settings
+
+        base = pathlib.Path(settings.BASE_DIR) / "rytmy" / "static" / "rytmy"
+        src = (base / "en-dict.js").read_text(encoding="utf-8")
+        dic = json.loads(re.search(r"window\.EN_DICT = (\{.*\});\s*$", src, re.S).group(1))
+        tpl = (pathlib.Path(settings.BASE_DIR) / "rytmy" / "templates" / "rytmy" / "_fizjologia.html").read_text(encoding="utf-8")
+
+        texts = {" ".join(m.group(1).split()) for m in re.finditer(r">([^<>{}]+)<", tpl)}
+        texts |= {m.group(1).strip() for m in re.finditer(r'(?:aria-label|title|placeholder)="([^"{}]+)"', tpl)}
+        missing = sorted(t for t in texts if t and re.search(r"[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]", t) and t not in dic)
+        self.assertEqual(missing, [], f"brak tłumaczeń: {missing[:5]}")
+        for term in ("Fizjologia człowieka", "Wstrząs krwotoczny", "Kapnogram", "Zagrożenie życia"):
+            self.assertIn(term, dic, term)
+
+    def test_english_dictionary_covers_physiology_scripts(self):
+        """Napisy wpisane w skryptach zakładki też muszą mieć tłumaczenie.
+
+        Polskie słownictwo bierzemy z samego słownika: słowa, które występują w kluczach
+        (po polsku), a w żadnym tłumaczeniu (po angielsku). Dzięki temu test wyłapuje
+        także napisy bez znaków diakrytycznych, np. „Razem” czy „hiperwentylacja”.
+        """
+        import re
+        from django.conf import settings
+
+        base = pathlib.Path(settings.BASE_DIR) / "rytmy" / "static" / "rytmy"
+        src = (base / "en-dict.js").read_text(encoding="utf-8")
+        dic = json.loads(re.search(r"window\.EN_DICT = (\{.*\});\s*$", src, re.S).group(1))
+        words = lambda t: set(re.findall(r"[a-ząćęłńóśźż]{4,}", t.lower()))
+        in_keys, in_values = set(), set()
+        for k, v in dic.items():
+            in_keys |= words(k)
+            in_values |= words(v)
+        polish = in_keys - in_values
+
+        prose = re.compile(r"^[0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż ,.:;!?()„”«»'’–—%‰°₀-₉/+×−-]+$")
+        missing = []
+        for name in ("physio.js", "physio-states.js", "physio-body.js", "physio-sim.js"):
+            text = re.sub(r"/\*.*?\*/", "", (base / name).read_text(encoding="utf-8"), flags=re.S)
+            text = re.sub(r"(?m)^\s*//.*$", "", text)
+            for m in re.finditer(r'"((?:[^"\\\n]|\\.)*)"', text):
+                lit = " ".join(m.group(1).split())
+                # pomijamy selektory, nazwy atrybutów i inne napisy techniczne
+                if not lit or not prose.match(lit):
+                    continue
+                if " " not in lit and not re.fullmatch(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+", lit):
+                    continue
+                if lit not in dic and words(lit) & polish:
+                    missing.append((name, lit[:60]))
+        self.assertEqual(missing, [], f"napisy bez tłumaczenia: {missing[:5]}")
+
+    def test_service_worker_version_matches_files(self):
+        """Wersja pamięci podręcznej musi zmieniać się razem z plikami, inaczej przeglądarka
+        poda stare pliki po aktualizacji. Odcisk liczymy z zawartości wszystkich plików
+        wymienionych w PRE oraz szablonów."""
+        import hashlib
+        import re
+        from django.conf import settings
+
+        base = pathlib.Path(settings.BASE_DIR)
+        src = (base / "rytmy" / "static" / "rytmy" / "sw.js").read_text(encoding="utf-8")
+        pre = re.findall(r'"([^"]+)"', re.search(r"const PRE = \[(.*?)\];", src, re.S).group(1))
+        h = hashlib.sha256()
+        for url in sorted(pre):
+            if url.startswith("/static/rytmy/"):
+                h.update((base / "rytmy" / "static" / "rytmy" / url.split("/static/rytmy/")[1]).read_bytes())
+        for tpl in sorted((base / "rytmy" / "templates" / "rytmy").glob("*.html")):
+            h.update(tpl.read_bytes())
+        want = "ekg-" + h.hexdigest()[:10]
+        have = re.search(r'const VER = "([^"]+)"', src).group(1)
+        self.assertEqual(have, want, f'zmieniły się pliki: wpisz const VER = "{want}" w sw.js')
 
     def test_pwa(self):
         m = self.client.get(reverse("rytmy:manifest"))

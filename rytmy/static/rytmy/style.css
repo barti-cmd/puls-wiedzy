@@ -1454,3 +1454,103 @@ main .ekg .ekg-nav a[aria-current="true"]:not(.btn) { border-color: var(--acc); 
   .ekg h2, .ekg h3 { break-after: avoid; }
   .ekg .ps-pick, .ekg .ps-step, .ekg .ps-var, .ekg .ps-hint { display: none !important; } .ekg .ps-main, .ekg .ps-left, .ekg .ps-right { display: block !important; } .ekg .ps-hearts, .ekg .ps-strip, .ekg .ps-num, .ekg .ps-text > div { break-inside: avoid; margin-bottom: 12px; }
 }
+
+/* ---------- Fizjologia człowieka ---------- */
+[data-ic="fiz"] { --ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27currentColor%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%274%27%20r%3D%272.4%27/%3E%3Cpath%20d%3D%27M12%206.500v7M7.500%209.500h9M8%2013.500l-1.500%204M16%2013.500l1.500%204M9.500%2017.500l-1%204M14.500%2017.500l1%204%27/%3E%3C/svg%3E"); }
+/* dziewięć zakładek: na wąskim ekranie mieszczą się po zmniejszeniu podpisu */
+@media (max-width: 760px) { .tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); } .tabs a { font-size: .52rem; letter-spacing: -.02em; } .tabs a::before { width: 18px; height: 18px; } }
+@media (max-width: 370px) { .tabs a { font-size: .46rem; } .tabs a::before { width: 16px; height: 16px; } }
+@media (min-width: 1041px) { .tabs a { padding-inline: 7px; } :root[lang="en"] .tabs a { padding-inline: 5px; font-size: .84rem; } }
+@media (min-width: 981px) and (max-width: 1120px) { .tabs a, :root[lang="en"] .tabs a { padding-inline: 5px; gap: 4px; font-size: .78rem; } }
+
+/* model ciała */
+.pb-svg { display: block; width: 100%; height: auto; max-height: 76vh; margin-inline: auto; }
+.pb-skin { fill: var(--pb-skin, #e8b796); stroke: color-mix(in srgb, var(--pb-skin, #e8b796) 62%, #000); stroke-width: 1.1; stroke-linejoin: round; transition: fill .5s; }
+.pb-glow path { fill: #ff7a5c; } .pb-glow { opacity: 0; transition: opacity .6s; }
+.pb-org { stroke-width: 1.2; stroke-linejoin: round; opacity: var(--p, .85); transition: opacity .35s; }
+.pb-brain { fill: #b98fd0; stroke: #7d5796; } .pb-lung { fill: none; stroke: #5f90c4; stroke-width: 1.4; }
+.pb-lungf { fill-opacity: .9; } .pb-l1 { stop-color: #a9cdf0; } .pb-l2 { stop-color: #7aa9d8; }
+.pb-heart { fill: #cf4753; stroke: #8e2430; } .pb-liver { fill: #a3614a; stroke: #6f3e2c; }
+.pb-gut { fill: #d9a06a; stroke: #a06f3f; } .pb-kid { fill: #9c5f82; stroke: #6d3c58; } .pb-mus { fill: #c2705f; stroke: #8c4435; }
+.pb-org.low { stroke-dasharray: 5 4; }
+.pb-diaph { fill: none; stroke: #b4705e; stroke-width: 4; stroke-linecap: round; opacity: .75; }
+.pb-ves { --s: var(--pb-pulse, 1); }
+.pb-v { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pb-art { stroke: #d9505b; } .pb-art-o { stroke: #8e2430; } .pb-ven { stroke: #5b82c6; } .pb-ven-o { stroke: #38589a; }
+.pb-pa { stroke: #6f95d6; } .pb-pa-o { stroke: #3c5f9f; } .pb-pv { stroke: #cf4753; } .pb-pv-o { stroke: #97303a; }
+.pb-drop { fill: none; stroke: #ffd7d2; stroke-width: 5.6; stroke-linecap: round; opacity: .85; }
+.pb-labels text { font: 600 16px var(--fb); fill: var(--fg); }
+.pb-labels { pointer-events: none; }
+.pb-labels path, [data-marks] path { fill: none; stroke: var(--fg); stroke-width: 1.2; } .pb-labels path.o, [data-marks] path.o { stroke: var(--surface); stroke-width: 4.2; opacity: .9; }
+.pb-labels circle, [data-marks] circle { fill: var(--fg); stroke: var(--surface); stroke-width: 1.2; }
+[data-marks] text { font: 600 15px var(--fb); fill: var(--fg); }
+
+/* rozdziały */
+.fiz .ekg-info h4 { margin: 0; font: 700 1.1rem var(--fd); }
+.fz-big { font-size: 1.05rem; } .fz-big b { font-size: 1.7rem; } .fz-big span { color: var(--mut); font-size: .9rem; }
+.fz-casc, .fz-calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (min-width: 900px) { .fz-casc { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .fz-calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.fz-sliders { display: grid; gap: 14px; align-content: start; }
+.fz-sliders .seg { width: fit-content; max-width: 100%; }
+.fz-calc svg, .fz-casc svg { display: block; }
+.fz-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.fiz .ax { font: 600 11px var(--fm); fill: var(--mut); }
+.fz-ln { fill: none; stroke-width: 2; stroke-linejoin: round; } .fz-ln.sys { stroke: var(--pulse); } .fz-ln.dia { stroke: var(--acc); stroke-dasharray: 4 4; }
+.fz-cb .hit { fill: transparent; cursor: pointer; } .fz-cb .cbar { fill: color-mix(in srgb, var(--acc) 26%, transparent); stroke: var(--acc); stroke-width: 1.4; }
+.fz-cb.on .cbar { fill: color-mix(in srgb, var(--acc) 55%, transparent); stroke-width: 2.4; }
+.fiz .nm { font: 600 11px var(--fb); fill: var(--mut); cursor: pointer; } .fiz .nm.on { fill: var(--fg); font-weight: 700; }
+.fz-cv { fill: none; stroke: var(--pulse); stroke-width: 2.8; stroke-linejoin: round; }
+.fz-ref { fill: none; stroke: var(--mut); stroke-width: 1.6; opacity: .4; stroke-dasharray: 5 4; }
+.fz-p50 { fill: none; stroke: var(--acc); stroke-width: 1.4; stroke-dasharray: 3 3; } .fz-p50d { fill: var(--acc); }
+.fz-pt circle { fill: var(--acc); stroke: var(--surface); stroke-width: 2; } .fz-pt text { font: 600 11.5px var(--fb); fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.fz-vbar, .fz-tb { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--fg) 10%, var(--surface)); }
+.fz-vbar i { display: block; height: 100%; } .fz-vbar .d { background: color-mix(in srgb, var(--mut) 55%, var(--surface)); } .fz-vbar .a { background: var(--acc); }
+/* jedna kolumna: wiersz sam rozkłada nazwę i wartość na boki.
+   Podwójna klasa, bo ogólna reguła .ekg-info dl narzuca dwie kolumny i przy wąskim ekranie
+   druga z nich ma zerową szerokość, więc liczby wychodziły poza ekran. */
+.fiz .fz-vnum { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.fz-vnum > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; }
+.fz-vnum dt { font-size: .88rem; font-weight: 600; color: var(--mut); } .fz-vnum dd { margin: 0; }
+.fz-vnum b { font: 700 1.3rem var(--fd); } .fz-vnum span { color: var(--mut); font-size: .84rem; } .fz-vnum em { font-style: normal; font-weight: 600; font-size: .84rem; }
+.fz-vnum .ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); } .fz-vnum .ok em { color: var(--ok); }
+.fz-vnum .warn { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, transparent); } .fz-vnum .warn em { color: var(--warn); }
+.fz-vnum .bad { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); background: color-mix(in srgb, var(--bad) 7%, transparent); } .fz-vnum .bad em { color: var(--bad); }
+.fz-eq { font-size: .86rem; color: var(--mut); padding: 9px 12px; border-radius: 9px; background: var(--tint); overflow-x: auto; }
+.fz-share th { text-transform: none; letter-spacing: 0; font: 600 .92rem var(--fb); color: var(--fg); width: auto; }
+.fz-share thead th { color: var(--mut); font-size: .82rem; font-family: var(--fm); } .fz-share td { font-size: .9rem; vertical-align: middle; }
+.fz-share td small { font-size: .74rem; } .fz-share .mut { color: var(--mut); }
+.fz-share .sum th, .fz-share .sum td { font-weight: 700; } .fz-share .fz-tb { min-width: 90px; flex-direction: column; height: 18px; gap: 2px; background: none; }
+.fz-tb i { display: block; height: 7px; border-radius: 4px; } .fz-tb .a { background: var(--mut); } .fz-tb .b { background: var(--pulse); }
+.fz-gr .rail { stroke: var(--line); stroke-width: 2; } .fz-gr circle { fill: var(--acc); stroke: var(--surface); stroke-width: 2; }
+.fz-gr .val { font: 600 11.5px var(--fm); fill: var(--fg); } .fz-gr .nm { fill: var(--fg); cursor: default; font-size: 12.5px; }
+.fz-glulist { display: grid; gap: 9px; align-content: start; } .fz-glulist > div { border-left: 3px solid var(--acc); padding: 2px 0 2px 12px; }
+.fz-glulist b { font: 600 .95rem var(--fd); } .fz-glulist b span { color: var(--acc); } .fz-glulist p { font-size: .88rem; color: var(--mut); }
+.fz-reg > div { border-left: 4px solid var(--acc); }
+/* symulator stanów */
+.fz-bodies .ekg-fig { gap: 6px; } .fz-strip { min-height: 250px; }
+/* Podpisy stanu mają 15 jednostek rysunku na płótnie szerokim na 516, więc przy sylwetce
+   węższej niż ~275 px schodzą poniżej 8 px i robią się nieczytelne (tryb porównania na
+   telefonie: 4,6 px). Wtedy je chowamy — tak samo jak etykiety w symulatorze serca —
+   a wyjaśnienie zostaje w opisie pod rysunkiem. */
+[data-fz-body] { container-type: inline-size; }
+@container (max-width: 275px) { [data-fz-body] .pb-svg [data-marks] { display: none; } }
+@media (min-width: 900px) { .fz-num { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cmp .fz-num { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.fz-num > div.warn { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.fz-num > div.bad { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.fz-num > div.warn b { color: color-mix(in srgb, var(--warn) 70%, var(--fg)); } .fz-num > div.bad b { color: color-mix(in srgb, var(--bad) 80%, var(--fg)); }
+.fz-bars { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+@media (min-width: 700px) { .fz-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 22px; } }
+.fz-bars > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.fz-bars dt { font-size: .9rem; font-weight: 600; } .fz-bars dd { margin: 0; display: flex; align-items: center; gap: 9px; }
+.fz-bars dd > i { flex: 1; min-width: 40px; height: 11px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 11%, var(--surface)); overflow: hidden; }
+.fz-bars dd > i > i { display: block; height: 100%; border-radius: 6px; background: var(--acc); transition: width .35s; }
+.fz-bars b { font: 700 .98rem var(--fm); min-width: 3.6em; text-align: right; } .fz-bars span { color: var(--mut); font-size: .78rem; }
+.fz-bars em { font-style: normal; font-size: .8rem; font-weight: 600; color: var(--mut); min-width: 5.4em; }
+.fz-bars .low dd > i > i { background: var(--bad); } .fz-bars .low em { color: var(--bad); }
+.fz-bars .high dd > i > i { background: var(--ok); } .fz-bars .high em { color: var(--ok); }
+@media (max-width: 760px) { .fz-bars > div { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 8px; } .fz-bars em { display: none; } .fz-calc, .fz-casc { gap: 14px; } }
+@media print { .fiz .fz-nav, .fiz .fz-sliders, .fiz .ps-pick, .fiz .ps-step, .fiz .ps-var { display: none !important; }
+  .fiz .fz-calc, .fiz .fz-casc, .fiz .fz-main, .fiz .ps-left, .fiz .ps-right { display: block !important; }
+  .fiz .pb-svg { max-height: 9cm; width: auto; } .fiz .fz-bars > div, .fiz .fz-vnum > div, .fiz .ps-text > div, .fiz .fz-glulist > div { break-inside: avoid; } }
+.fz-num em { display: block; font-style: normal; font-size: .76rem; font-weight: 600; line-height: 1.25; margin-top: 2px; color: color-mix(in srgb, var(--bad) 80%, var(--fg)); }
+.fz-num em i { font-style: normal; }

@@ -1,0 +1,220 @@
+{% verbatim %}
+<section class="view ekg fiz" id="v-fiz" hidden>
+  <div class="ekg-top">
+    <h2>Fizjologia człowieka</h2>
+    <p>Jak działa zdrowy ustrój i co się dzieje, gdy zaczyna brakować tlenu, krwi albo czasu. Zobacz po kolei, którędy płynie krew i jak spada w niej ciśnienie, skąd bierze się oddech i wymiana gazowa, jak tlen dociera do komórek i jak organizm się broni. Na końcu obejrzysz model ciała w 25 stanach: od snu i wysiłku po wstrząs i zatrucia.</p>
+  </div>
+  <nav class="al-nav ekg-nav fz-nav" aria-label="Rozdziały"><a href="#fz-krazenie">Krążenie</a><a href="#fz-oddychanie">Oddychanie</a><a href="#fz-tlen">Transport tlenu</a><a href="#fz-regulacja">Regulacja</a><a href="#fz-symulator">Symulator stanów</a></nav>
+
+  <!-- 1. krążenie -->
+  <section class="al" id="fz-krazenie">
+    <h2>Krążenie: dokąd płynie krew</h2>
+    <p class="ekg-lead">Serce tłoczy około 5 litrów krwi na minutę, czyli całą jej objętość co minutę. Krążenie ma dwa obiegi połączone szeregowo: mały (płucny), w którym krew pobiera tlen, i duży (systemowy), w którym go oddaje. Przez oba przepływa dokładnie tyle samo krwi.</p>
+    <div class="two ekg-two">
+      <div>
+        <h3>Dwa obiegi, jedna pompa</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Obieg mały</th><td>Prawa komora → pień płucny → płuca → żyły płucne → lewy przedsionek. Ciśnienie niskie (25/10 mm Hg), bo opór płuc jest około dziesięciokrotnie mniejszy.</td></tr>
+          <tr><th scope="row">Obieg duży</th><td>Lewa komora → aorta → narządy → żyły główne → prawy przedsionek. Ciśnienie wysokie (120/80 mm Hg), bo trzeba pokonać opór tętniczek.</td></tr>
+          <tr><th scope="row">Szeregowo</th><td>Co przepłynie przez jedną komorę, musi przepłynąć przez drugą. Różnica wyrzutu utrzymująca się choćby o 1% doprowadziłaby w kilka minut do obrzęku płuc.</td></tr>
+          <tr><th scope="row">Równolegle</th><td>Narządy w obiegu dużym leżą obok siebie, nie jeden za drugim. Dlatego każdy dostaje krew w pełni utlenowaną i może samodzielnie regulować swój przepływ.</td></tr>
+          <tr><th scope="row">Wyjątek</th><td>Krew z jelit przepływa najpierw przez wątrobę (krążenie wrotne), zanim wróci do serca.</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>Gdzie jest krew w tej chwili</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Żyły obiegu dużego</th><td>Około 65%. To zbiornik: mieszczą dużo krwi przy niskim ciśnieniu i oddają ją, gdy trzeba.</td></tr>
+          <tr><th scope="row">Krążenie płucne</th><td>Około 12%, czyli 600 ml. Ten zapas pozwala lewej komorze pracować równo przez kilka uderzeń.</td></tr>
+          <tr><th scope="row">Tętnice</th><td>Około 13%. Mało, ale pod wysokim ciśnieniem.</td></tr>
+          <tr><th scope="row">Serce i naczynia włosowate</th><td>Po około 5%. W naczyniach włosowatych jest w danej chwili zaledwie 250 ml krwi, a to właśnie tam odbywa się cała wymiana.</td></tr>
+        </tbody></table>
+        <p class="note">Objętość krwi dorosłego to około 70 ml na kilogram, czyli 5 litrów przy masie 70 kg.</p>
+      </div>
+    </div>
+
+    <h3>Jak spada ciśnienie po drodze</h3>
+    <p class="ekg-lead">Kliknij odcinek na wykresie. Największy spadek przypada na tętniczki: to one są „kranem” krążenia i decydują, ile krwi dostanie każdy narząd.</p>
+    <div class="fz-casc">
+      <figure class="ekg-fig"><div data-fz-casc></div></figure>
+      <div class="ekg-info" data-fz-cascinfo aria-live="polite"></div>
+    </div>
+
+    <h3>Rozdział rzutu serca: spoczynek a wysiłek</h3>
+    <p class="ekg-lead">Te liczby wylicza ten sam model, który napędza symulator na końcu zakładki. Zwróć uwagę, że przepływ przez mózg nie zmienia się prawie wcale, a przez nerki i jelita spada, mimo że rzut serca rośnie trzykrotnie.</p>
+    <div class="ekg-scroll" data-fz-share></div>
+    <p class="note">Wysiłek odpowiada mocy około 190 W. Mózg i serce bronią swojego przepływu (autoregulacja), a skóra, nerki i trzewia oddają krew mięśniom.</p>
+    <div class="actions ekg-next"><a class="btn alt" href="#fz-symulator">Zobacz te zmiany na modelu ciała</a></div>
+  </section>
+
+  <!-- 2. oddychanie -->
+  <section class="al" id="fz-oddychanie">
+    <h2>Oddychanie: wentylacja i wymiana gazowa</h2>
+    <p class="ekg-lead">Oddychanie to dwie osobne rzeczy: wentylacja, czyli przetłaczanie powietrza, i wymiana gazowa, czyli przechodzenie tlenu i dwutlenku węgla przez ścianę pęcherzyka. Można dobrze wentylować i mimo to nie wymieniać gazów, i odwrotnie.</p>
+
+    <h3>Przestrzeń martwa: dlaczego liczy się głębokość, nie częstość</h3>
+    <p class="ekg-lead">Pierwsze 150 ml każdego wdechu zostaje w tchawicy i oskrzelach, gdzie nie ma wymiany gazowej. Przesuń suwaki i zobacz, że przy tej samej wentylacji minutowej oddech szybki i płytki dostarcza do pęcherzyków dużo mniej powietrza.</p>
+    <div class="fz-calc">
+      <div class="fz-sliders">
+        <label class="ekg-range"><span>Oddechy na minutę: <b data-fz-vrrv>12</b></span><input type="range" min="4" max="48" step="1" value="12" data-fz-vrr></label>
+        <label class="ekg-range"><span>Objętość jednego oddechu: <b data-fz-vvtv>500</b> ml</span><input type="range" min="150" max="1200" step="10" value="500" data-fz-vvt></label>
+        <div class="seg" role="group" aria-label="Przykłady"><button type="button" data-fz-vset="12,500" aria-pressed="true">Spoczynek</button><button type="button" data-fz-vset="40,180" aria-pressed="false">Szybko i płytko</button><button type="button" data-fz-vset="8,900" aria-pressed="false">Wolno i głęboko</button><button type="button" data-fz-vset="6,350" aria-pressed="false">Opioidy</button></div>
+      </div>
+      <div class="ekg-info" data-fz-vent aria-live="polite"></div>
+    </div>
+    <p class="note">Prężność CO₂ wyliczana jest z wentylacji pęcherzykowej przy stałym wytwarzaniu 205 ml CO₂ na minutę. Oddech 40 razy po 180 ml daje tę samą wentylację minutową co 12 razy po 500 ml, ale do pęcherzyków dociera przy nim ponad dwa razy mniej powietrza.</p>
+
+    <div class="two ekg-two">
+      <div>
+        <h3>Objętości płuc</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Objętość oddechowa</th><td>500 ml. Tyle wdychasz spokojnie, bez wysiłku.</td></tr>
+          <tr><th scope="row">Przestrzeń martwa</th><td>150 ml. Drogi oddechowe bez pęcherzyków: nie bierze udziału w wymianie.</td></tr>
+          <tr><th scope="row">Czynnościowa pojemność zalegająca</th><td>Około 2,5 l. Powietrze pozostające po spokojnym wydechu. Dzięki niemu skład gazów w pęcherzykach jest stały między oddechami.</td></tr>
+          <tr><th scope="row">Pojemność życiowa</th><td>Około 4,8 l. Największy wydech po największym wdechu.</td></tr>
+          <tr><th scope="row">Pojemność całkowita</th><td>Około 6 l.</td></tr>
+          <tr><th scope="row">Objętość zalegająca</th><td>Około 1,2 l. Nie da się jej wydmuchać: płuca nigdy nie są puste.</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>Prężności gazów</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Powietrze wdychane</th><td>Tlen 159 mm Hg. Po nawilżeniu w drogach oddechowych 149 mm Hg.</td></tr>
+          <tr><th scope="row">Pęcherzyk płucny</th><td>Tlen 100 mm Hg, dwutlenek węgla 40 mm Hg.</td></tr>
+          <tr><th scope="row">Krew tętnicza</th><td>Tlen 95 mm Hg, dwutlenek węgla 40 mm Hg. Różnica wobec pęcherzyka (gradient pęcherzykowo-tętniczy) wynosi u młodej osoby do 10–15 mm Hg.</td></tr>
+          <tr><th scope="row">Krew żylna mieszana</th><td>Tlen 40 mm Hg, dwutlenek węgla 46 mm Hg.</td></tr>
+          <tr><th scope="row">Równanie gazu pęcherzykowego</th><td class="mono">P<sub>A</sub>O₂ = FiO₂ × (760 − 47) − PaCO₂ / 0,8</td></tr>
+        </tbody></table>
+        <p class="note">Liczba 47 to prężność pary wodnej w drogach oddechowych w temperaturze ciała. Dlatego na dużej wysokości, gdy ciśnienie barometryczne spada, ubytek dotyczy wyłącznie gazów suchych.</p>
+      </div>
+    </div>
+
+    <h3>Cztery powody, dla których brakuje tlenu we krwi</h3>
+    <div class="ekg-errs">
+      <div><b>Hipowentylacja</b><p>Za mało powietrza dociera do pęcherzyków. Prężność CO₂ rośnie, a gradient pęcherzykowo-tętniczy pozostaje prawidłowy. Przykład: przedawkowanie opioidów.</p></div>
+      <div><b>Przeciek</b><p>Krew przepływa obok pęcherzyków niewentylowanych. Podanie tlenu prawie nie pomaga, bo ta krew nigdy nie styka się z powietrzem. Przykład: obrzęk płuc, zapalenie płuc, niedodma.</p></div>
+      <div><b>Zaburzenie stosunku wentylacji do przepływu</b><p>Część pęcherzyków jest wentylowana bez przepływu, część odwrotnie. Tlen pomaga. Przykład: astma, POChP, zatorowość płucna.</p></div>
+      <div><b>Mała prężność w powietrzu wdychanym</b><p>Powietrze samo w sobie zawiera mało tlenu. Przykład: duża wysokość, zamknięte pomieszczenie, mieszanina oddechowa bez tlenu.</p></div>
+    </div>
+  </section>
+
+  <!-- 3. transport tlenu -->
+  <section class="al" id="fz-tlen">
+    <h2>Transport tlenu: od pęcherzyka do mitochondrium</h2>
+    <p class="ekg-lead">Tlen przebywa tę drogę w trzech krokach: rozpuszcza się w osoczu, wiąże z hemoglobiną i zostaje dowieziony przez krążenie. Wąskim gardłem prawie nigdy nie jest wysycenie, lecz ilość hemoglobiny i wielkość rzutu serca.</p>
+
+    <h3>Krzywa dysocjacji hemoglobiny</h3>
+    <p class="ekg-lead">Krzywa ma kształt litery S i to jest jej najważniejsza cecha. W płucach jest płaska, więc nawet spora utrata prężności tlenu niewiele zmienia wysycenie. W tkankach jest stroma, więc hemoglobina oddaje tam dużo tlenu przy niewielkim spadku prężności. Przesuń suwaki i zobacz efekt Bohra.</p>
+    <div class="fz-calc">
+      <figure class="ekg-fig"><div data-fz-curve></div></figure>
+      <div class="ekg-side">
+        <div class="fz-sliders">
+          <label class="ekg-range"><span>pH krwi: <b data-fz-phv>7,40</b></span><input type="range" min="690" max="760" step="1" value="740" data-fz-ph></label>
+          <label class="ekg-range"><span>Temperatura: <b data-fz-tempv>37,0</b> °C</span><input type="range" min="320" max="420" step="1" value="370" data-fz-temp></label>
+          <div class="seg" role="group" aria-label="Przykłady"><button type="button" data-fz-bohr="740,370" aria-pressed="true">Norma</button><button type="button" data-fz-bohr="721,390" aria-pressed="false">Pracujący mięsień</button><button type="button" data-fz-bohr="752,330" aria-pressed="false">Hipotermia</button></div>
+        </div>
+        <div class="ekg-info" data-fz-p50 aria-live="polite"></div>
+        <p class="note">Jasna linia w tle to krzywa prawidłowa (pH 7,40 i 37 °C). Przesunięcie w prawo oznacza, że hemoglobina łatwiej oddaje tlen: tego właśnie potrzebuje pracujący, ciepły i zakwaszony mięsień.</p>
+      </div>
+    </div>
+
+    <h3>Ile tlenu naprawdę dociera do tkanek</h3>
+    <p class="ekg-lead">Wysycenie to tylko odsetek zajętych miejsc na hemoglobinie. O tym, ile tlenu dojedzie do komórek, decyduje iloczyn trzech liczb: hemoglobiny, wysycenia i rzutu serca. Ustaw suwaki na niedokrwistość i zobacz, co się stanie przy wysyceniu 99%.</p>
+    <div class="fz-calc">
+      <div class="fz-sliders">
+        <label class="ekg-range"><span>Hemoglobina: <b data-fz-hbv>15,0</b> g/dl</span><input type="range" min="30" max="200" step="1" value="150" data-fz-hb></label>
+        <label class="ekg-range"><span>Wysycenie krwi tętniczej: <b data-fz-sav>98</b> %</span><input type="range" min="50" max="100" step="1" value="98" data-fz-sa></label>
+        <label class="ekg-range"><span>Rzut serca: <b data-fz-cov>5,0</b> l/min</span><input type="range" min="15" max="200" step="1" value="50" data-fz-co></label>
+      </div>
+      <div class="ekg-info" data-fz-do2 aria-live="polite"></div>
+    </div>
+
+    <div class="two ekg-two">
+      <div>
+        <h3>Trzy liczby warte zapamiętania</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Podaż tlenu</th><td>Około 1000 ml/min u zdrowego dorosłego w spoczynku.</td></tr>
+          <tr><th scope="row">Zużycie tlenu</th><td>Około 250 ml/min. Zużywana jest więc jedna czwarta tego, co dowiezione.</td></tr>
+          <tr><th scope="row">Wysycenie krwi żylnej</th><td>Około 75%. To bezpośrednia miara tej rezerwy: im niższe, tym głębiej tkanki sięgają po zapas.</td></tr>
+        </tbody></table>
+        <p class="tip">Rezerwa czterokrotna jest powodem, dla którego człowiek chodzi z hemoglobiną 8 g/dl albo z wysyceniem 88%. Kłopot zaczyna się, gdy dwa czynniki zawiodą naraz: niedokrwistość przy spadku rzutu serca albo niedotlenienie przy wstrząsie.</p>
+      </div>
+      <div>
+        <h3>Czego pulsoksymetr nie widzi</h3>
+        <table class="crit ekg-tbl"><tbody>
+          <tr><th scope="row">Niedokrwistości</th><td>Mierzy odsetek wysycenia, nie ilość hemoglobiny. Przy 6 g/dl pokaże 98%, choć tlenu dojeżdża o połowę mniej.</td></tr>
+          <tr><th scope="row">Zatrucia tlenkiem węgla</th><td>Nie odróżnia hemoglobiny tlenkowęglowej od tlenowej. Odczyt bywa prawidłowy przy groźnym zatruciu.</td></tr>
+          <tr><th scope="row">Niedostatecznego przepływu</th><td>Przy zimnych, źle ukrwionych palcach nie ma wiarygodnego sygnału.</td></tr>
+          <tr><th scope="row">Nadmiaru dwutlenku węgla</th><td>Wysycenie może być prawidłowe przy groźnej kwasicy oddechowej, zwłaszcza gdy chory dostaje tlen.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. regulacja -->
+  <section class="al" id="fz-regulacja">
+    <h2>Regulacja: jak organizm się broni</h2>
+    <p class="ekg-lead">Ustrój nie utrzymuje stałych wartości, tylko stale je koryguje. Każdy mechanizm działa tak samo: czujnik mierzy, ośrodek porównuje z wartością zadaną, a wykonawca koryguje. Dlatego w chorobie widzisz najpierw kompensację, a dopiero potem samą chorobę.</p>
+    <div class="ekg-errs fz-reg">
+      <div><b>Odruch z baroreceptorów — sekundy</b><p>Czujniki w zatoce szyjnej i łuku aorty mierzą rozciąganie ściany. Spadek ciśnienia zwiększa napęd współczulny: serce przyspiesza i kurczy się mocniej, tętniczki i żyły się zwężają. To najszybsza obrona ciśnienia, działa w obrębie jednego uderzenia. Podczas wysiłku wartość zadana zostaje przestawiona w górę, dlatego tętno rośnie mimo wyższego ciśnienia.</p></div>
+      <div><b>Chemoreceptory — sekundy do minut</b><p>Ośrodek oddechowy reaguje przede wszystkim na prężność dwutlenku węgla: zmiana o 1–2 mm Hg już zmienia wentylację. Na niedobór tlenu kłębki szyjne reagują dopiero poniżej 60 mm Hg. Dlatego u chorego z przewlekłą hiperkapnią napęd oddechowy opiera się na niedotlenieniu i trzeba uważać z tlenem.</p></div>
+      <div><b>Nerki — godziny do dni</b><p>Regulują objętość krwi i skład elektrolitów. Układ renina-angiotensyna-aldosteron zatrzymuje sód i wodę, a wazopresyna samą wodę. Nerki wyrównują też zaburzenia kwasowo-zasadowe, wydalając jony wodorowe i zatrzymując wodorowęglany. Działają wolno, ale jako jedyne naprawiają przyczynę, a nie skutek.</p></div>
+      <div><b>Termoregulacja — minuty</b><p>Podwzgórze porównuje temperaturę krwi z wartością zadaną. Gdy jest za zimno: zwężenie naczyń skóry, drżenie (zwiększa wytwarzanie ciepła 2–5 razy). Gdy za gorąco: rozszerzenie naczyń skóry i pocenie do 1–1,5 litra na godzinę. W gorączce pirogeny podnoszą samą wartość zadaną, dlatego chory marznie przy 39 °C.</p></div>
+    </div>
+
+    <h3>Obrona przed niedocukrzeniem rusza, zanim cokolwiek poczujesz</h3>
+    <p class="ekg-lead">Mózg zużywa około 120 g glukozy na dobę i praktycznie jej nie magazynuje. Dlatego obrona jest wielostopniowa i uruchamia się przy kolejnych, coraz niższych stężeniach. Objawy pojawiają się na samym końcu.</p>
+    <div class="fz-casc">
+      <figure class="ekg-fig"><div data-fz-glu></div></figure>
+      <div class="fz-glulist" data-fz-gluinfo></div>
+    </div>
+    <p class="note">Progi hormonalne i próg objawów pochodzą z pracy Schwartza, Cluttera, Shaha i Cryera (J Clin Invest 1987;79:777–781), w której u dziesięciu zdrowych osób mierzono, przy jakim stężeniu glukozy włącza się każdy z mechanizmów. Spadek wydzielania insuliny zachodzi wcześniej, jeszcze w zakresie prawidłowym, i pochodzi z późniejszych prac tego samego zespołu.</p>
+    <p class="tip">U chorego po wielu epizodach niedocukrzenia progi hormonalne przesuwają się w dół i objawy ostrzegawcze zanikają. Taki pacjent traci przytomność bez zapowiedzi, przy stężeniu, które wcześniej dawało tylko drżenie rąk.</p>
+  </section>
+
+  <!-- 5. symulator stanów -->
+  <section class="al" id="fz-symulator">
+    <!-- całość w jednym elemencie: .al h2 to kontener flex, więc osobne fragmenty tekstu
+         łamałyby się niezależnie od siebie -->
+    <h2><span>Model ciała: <span data-fz-n>25</span> stanów ustroju</span></h2>
+    <p class="ekg-lead">Do wyboru jest <span data-fz-n>25</span> stanów, a z odmianami ciężkości daje to <span data-fz-nv>34</span> obrazy. Wybierz stan i zobacz, co dzieje się w całym ciele: jak bije serce, jak oddychają płuca, dokąd płynie krew i jakie liczby z tego wynikają. Żadna z nich nie jest wpisana na sztywno. Każdy stan zmienia tylko kilka wielkości pierwotnych, a tętno, ciśnienie, wysycenie, kapnogram i diureza wyliczają się z równań, tak jak w ustroju wynikają z praw fizjologii.</p>
+    <div class="ps-pick">
+      <div class="ps-groups" role="group" aria-label="Grupy stanów" data-fz-groups></div>
+      <div class="ekg-chips ps-chips" role="group" aria-label="Stany ustroju" data-fz-chips></div>
+      <label class="ps-sel"><span>Stan ustroju</span><select data-fz-select></select></label>
+    </div>
+    <div class="ps-head">
+      <div><h3 data-fz-name></h3><p class="mut" data-fz-en lang="en"></p></div>
+      <span class="ps-badge" data-fz-badge></span>
+      <div class="ps-step"><button type="button" class="btn-ghost" data-fz-prev>←</button><button type="button" class="btn-ghost" data-fz-next>→</button></div>
+    </div>
+    <div class="seg ps-var" role="group" aria-label="Odmiana" data-fz-var hidden></div>
+    <div class="ekg-play" role="group" aria-label="Odtwarzanie symulacji">
+      <button type="button" class="btn" data-fz-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.5-7.500z" data-fz-i1 /><path d="M7 5h4v14H7zM14 5h4v14h-4z" data-fz-i2 hidden /></svg><span data-fz-playtxt>Odtwórz</span></button>
+      <div class="seg" role="group" aria-label="Tempo"><button type="button" data-fz-speed="0.1" aria-pressed="false">Bardzo wolno</button><button type="button" data-fz-speed="0.3" aria-pressed="false">Wolno</button><button type="button" data-fz-speed="1" aria-pressed="true">Jak w życiu</button></div>
+      <p class="ekg-now" data-fz-now></p>
+    </div>
+    <div class="ps-main fz-main">
+      <div class="ps-left">
+        <div class="ps-hearts fz-bodies">
+          <figure class="ekg-fig"><div data-fz-body></div><figcaption class="ps-cap" data-fz-cap1></figcaption></figure>
+          <figure class="ekg-fig" hidden><div data-fz-body2></div><figcaption class="ps-cap" data-fz-cap2></figcaption></figure>
+        </div>
+        <div class="ekg-tools">
+          <div class="seg" role="group" aria-label="Podpisy na rysunku"><button type="button" data-fz-lab="co" aria-pressed="true">Zmiany</button><button type="button" data-fz-lab="anat" aria-pressed="false">Narządy</button><button type="button" data-fz-lab="circ" aria-pressed="false">Naczynia</button><button type="button" data-fz-lab="" aria-pressed="false">Bez podpisów</button></div>
+          <span class="ekg-chk"><label class="chk"><input type="checkbox" data-fz-cmp> Porównaj ze zdrowym</label><label class="chk"><input type="checkbox" data-fz-blood checked> Krew</label></span>
+        </div>
+      </div>
+      <div class="ps-right">
+        <div class="ps-strip fz-strip" data-fz-strip></div>
+        <dl class="ps-num fz-num" data-fz-num></dl>
+      </div>
+    </div>
+    <h3>Dokąd płynie krew w tym stanie</h3>
+    <dl class="fz-bars" data-fz-bars></dl>
+    <div class="ps-text fz-text" data-fz-text aria-live="polite"></div>
+    <p class="note">Model jest uproszczony i służy do nauki, nie do oceny pacjenta. Tętno, ciśnienie, wysycenie, kapnogram, mleczan, pH i diureza wynikają z równań opisujących pracę serca jako pompy, model Windkessela dla tętnic, wentylację pęcherzykową, krzywą dysocjacji hemoglobiny, zasadę Ficka oraz odruchy z baroreceptorów i chemoreceptorów. Model odtwarza wartości prawidłowe w spoczynku, klasy wstrząsu krwotocznego według ATLS oraz pomiary gazometryczne wykonane na Evereście, ale u konkretnego chorego liczby mogą być inne.</p>
+    <div class="actions ekg-next"><a class="btn alt" href="#ekg-patologie">Zobacz, jak pracuje chore serce</a><a class="btn alt" href="#symulator">Przećwicz to na pacjencie</a></div>
+  </section>
+</section>
+{% endverbatim %}

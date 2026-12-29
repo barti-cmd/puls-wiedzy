@@ -103,11 +103,11 @@ const tr0 = s => {
   if (s.includes(" – ")) { const p = s.split(" – "), t = p.map(x => D[x] || PARTS[x] || RN[x] || RX.reduce((a, [re, to]) => re.test(a) ? a.replace(re, to) : a, x)); if (t.some((x, i) => x !== p[i])) return t.join(" – "); }
   return null;
 };
-const ATTR = ["placeholder", "aria-label", "title"];
+const ATTR = ["placeholder", "aria-label", "title", "aria-valuetext"];
 const walk = root => {
   const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = it.nextNode())) { const raw = n.nodeValue, s = raw.trim(); if (!s || s.length > 4000 || n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) continue; const t = tr(s); if (t) n.nodeValue = raw.replace(s, t); }
-  if (root.querySelectorAll) root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el => ATTR.forEach(a => { const v = el.getAttribute(a); const t = v && tr(v.trim()); if (t) el.setAttribute(a, t); }));
+  if (root.querySelectorAll) root.querySelectorAll("[placeholder],[aria-label],[title],[aria-valuetext]").forEach(el => ATTR.forEach(a => { const v = el.getAttribute(a); const t = v && tr(v.trim()); if (t) el.setAttribute(a, t); }));
 };
 const btn = () => document.querySelectorAll("[data-lang-toggle]").forEach(b => { b.textContent = lang === "en" ? "PL" : "EN"; b.title = lang === "en" ? "Polski" : "English"; b.setAttribute("aria-label", lang === "en" ? "Przełącz na polski" : "Switch to English"); });
 document.addEventListener("click", e => { if (e.target.closest("[data-lang-toggle]")) { set(lang === "en" ? "pl" : "en"); location.reload(); } });

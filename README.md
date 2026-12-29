@@ -10,6 +10,9 @@ Nauka rozpoznawania rytmów na monitorze-defibrylatorze „DS-12”:
   12 odprowadzeń z rzutem wektora serca, papier EKG i odczyt krok po kroku,
 - symulator patologii w zakładce EKG (bez logowania): praca serca w każdym z 37 rytmów i chorób z Atlasu – fala pobudzenia, skurcz ścian,
   zastawki, przepływ krwi, tętno i ciśnienie zsynchronizowane z zapisem, zwolnione tempo, porównanie ze zdrowym sercem i 12 odprowadzeń,
+- fizjologia człowieka (bez logowania): krążenie, oddychanie, transport tlenu i mechanizmy obronne, a na końcu symulator
+  25 stanów ustroju (34 obrazy z odmianami ciężkości) na modelu całego ciała – od snu i wysiłku po wstrząs, zatrucia i kwasicę;
+  tętno, ciśnienie, wysycenie, kapnogram, mleczan, pH i diureza wyliczają się z równań fizjologicznych, nie są wpisane na sztywno,
 - atlas z porównywarką dwóch rytmów (klasyczne pułapki, różnice w kryteriach),
 - symulator z 24 scenariuszami (NZK z ukrytą przyczyną 4H/4T, udar, uraz głowy, oparzenia, poród, NLS noworodka, hipotermia, sepsa, dzieci),
   zdarzeniami losowymi (wymioty, odłączona elektroda, brak tlenu, utrata dostępu, bateria, rodzina), raportem z osią czasu i drukiem do PDF,
@@ -33,8 +36,9 @@ Otwórz http://127.0.0.1:8000/
 
 | Adres | Co |
 |---|---|
-| `/` | Aplikacja: Quiz, Symulator, Trening, EKG, Atlas, Algorytmy, Leki, Fiszki (przełączanie zakładkami) |
+| `/` | Aplikacja: Quiz, Symulator, Trening, EKG, Fizjologia, Atlas, Algorytmy, Leki, Fiszki (przełączanie zakładkami) |
 | `/ekg/` | EKG od podstaw: praca serca i PQRST, elektrody, odprowadzenia, odczyt, symulator patologii; dla wszystkich, także niezalogowanych |
+| `/fizjologia/` | Fizjologia człowieka: krążenie, oddychanie, transport tlenu, regulacja i symulator 25 stanów ustroju na modelu ciała; dla wszystkich, także niezalogowanych |
 | `/wyniki/` | Skuteczność w rytmach, aktywność z 14 dni, egzaminy; `/wyniki/csv/` – eksport do Excela |
 | `/instruktor/` | Tylko administrator. Prowadzący: gotowe zestawy zajęć, rytm, stan i parametry pacjenta, ranking kursantów na żywo, eksport sali do CSV |
 | `/ekran/` | Kursant wpisuje kod sali i imię (widoczne w rankingu) |
@@ -44,7 +48,7 @@ Otwórz http://127.0.0.1:8000/
 ## Aplikacja na telefon (PWA)
 
 Strona ma manifest i service worker (`/sw.js`). Na telefonie: menu przeglądarki → „Dodaj do ekranu głównego”.
-Bez internetu działają symulator, EKG od podstaw, atlas, algorytmy, leki, fiszki i quiz (sprawdzanie lokalne, wyniki
+Bez internetu działają symulator, EKG od podstaw, fizjologia człowieka, atlas, algorytmy, leki, fiszki i quiz (sprawdzanie lokalne, wyniki
 nie zapisują się wtedy w bazie). Instalacja wymaga HTTPS (poza `localhost`).
 
 ## Wdrożenie na własną domenę

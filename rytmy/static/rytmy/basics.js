@@ -2,7 +2,8 @@
 (() => {
 const NS = "http://www.w3.org/2000/svg", B = window.BEAT, RR = B.RR;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const comma = n => String(n).replace(".", ",");
+/* separator dziesiętny: po polsku przecinek, po angielsku kropka */
+const comma = n => window.I18N && I18N.lang === "en" ? String(n) : String(n).replace(".", ",");
 
 /* pętla animacji tylko wtedy, gdy element jest widoczny na ekranie */
 const animate = (el, fn) => {

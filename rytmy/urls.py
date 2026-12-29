@@ -11,6 +11,7 @@ urlpatterns = [
     path("atlas/<slug:slug>/", views.atlas, name="rytm"),
     path("symulator/", views.sim, name="sim"),
     path("ekg/", views.ekg, name="ekg"),
+    path("fizjologia/", views.physiology, name="fizjologia"),
     path("algorytmy/", views.algorithms, name="algorytmy"),
     path("leki/", views.leki, name="leki"),
     path("fiszki/", views.flash, name="fiszki"),
